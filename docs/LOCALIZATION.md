@@ -1,0 +1,124 @@
+﻿# Localization
+
+Crystal.UI ships twenty-one languages. All user-visible strings of the library are exposed as properties of
+`Crystal.UI.Localization.CrystalStrings`; XAML binds to them with
+`{x:Static localization:CrystalStrings.Name}` and C# reads the same properties.
+
+| Language | Culture | Resource |
+| --- | --- | --- |
+| English (default) | `en`, `en-*` | `Resources/Strings.resx` — the neutral resource |
+| Russian | `ru`, `ru-*` | `Resources/Strings.ru.resx` — satellite |
+| German | `de`, `de-*` | `Resources/Strings.de.resx` — satellite |
+| French | `fr`, `fr-*` | `Resources/Strings.fr.resx` — satellite |
+| Italian | `it`, `it-*` | `Resources/Strings.it.resx` — satellite |
+| Spanish | `es`, `es-*` | `Resources/Strings.es.resx` — satellite |
+| Portuguese (Portugal) | `pt`, `pt-PT` | `Resources/Strings.pt.resx` — satellite |
+| Portuguese (Brazil) | `pt-BR` | `Resources/Strings.pt-BR.resx` — satellite |
+| Polish | `pl`, `pl-*` | `Resources/Strings.pl.resx` — satellite |
+| Czech | `cs`, `cs-*` | `Resources/Strings.cs.resx` — satellite |
+| Hungarian | `hu`, `hu-*` | `Resources/Strings.hu.resx` — satellite |
+| Japanese | `ja`, `ja-*` | `Resources/Strings.ja.resx` — satellite |
+| Korean | `ko`, `ko-*` | `Resources/Strings.ko.resx` — satellite |
+| Chinese (Simplified) | `zh-Hans`, `zh-CN` | `Resources/Strings.zh-Hans.resx` — satellite |
+| Chinese (Traditional) | `zh-Hant`, `zh-TW` | `Resources/Strings.zh-Hant.resx` — satellite |
+| Dutch | `nl`, `nl-*` | `Resources/Strings.nl.resx` — satellite |
+| Turkish | `tr`, `tr-*` | `Resources/Strings.tr.resx` — satellite |
+| Swedish | `sv`, `sv-*` | `Resources/Strings.sv.resx` — satellite |
+| Danish | `da`, `da-*` | `Resources/Strings.da.resx` — satellite |
+| Norwegian (Bokmål) | `nb`, `nb-NO` | `Resources/Strings.nb.resx` — satellite |
+| Finnish | `fi`, `fi-*` | `Resources/Strings.fi.resx` — satellite |
+
+The UI strings are not the only localization: `README.de.md`, `README.es.md`, `README.fr.md`, `README.it.md`, `README.ja.md`, `README.ko.md`,
+`README.pl.md`, `README.pt-BR.md`, `README.ru.md`, `README.zh-Hans.md` and `README.zh-Hant.md` are translations
+of `README.md` (a language switcher sits at the top of
+every README; `ReadmeLocalizationTests` keeps their section structure in sync). The files under `docs/` stay
+English — they are the reference for every language.
+
+The assembly declares `[assembly: NeutralResourcesLanguage("en")]` (the `NeutralLanguage` property in
+`Crystal.UI.csproj`), so any culture without a satellite resource gets the English strings.
+
+## Choosing the language
+
+The library picks the language from `CultureInfo.CurrentUICulture` on every read of a `CrystalStrings`
+property. The strings are read when the control is loaded, so set the culture **before** the window or
+pane is created (for a Revit plugin — in `IExternalApplication.OnStartup`, before the DockablePane
+provider and any window are created):
+
+```csharp
+using System.Globalization;
+
+// English (neutral; also the default when the culture is not set):
+CultureInfo.CurrentUICulture = new CultureInfo("en-US");
+
+// One of the satellites (see the table above): Russian, German, French, Italian, Spanish, Portuguese,
+// Portuguese (Brazil), Polish, Czech, Hungarian, Japanese, Korean, Chinese (Simplified and Traditional),
+// Dutch, Turkish, Swedish, Danish, Norwegian, Finnish:
+CultureInfo.CurrentUICulture = new CultureInfo("ru-RU"); // e.g. "de-DE", "ja-JP", "zh-Hans", "pt-BR"
+```
+
+For a plugin with several threads set the default for new threads as well:
+
+```csharp
+CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.CurrentUICulture;
+```
+
+The culture is the user's (or the saved setting's) choice; a typical recipe:
+
+```csharp
+var culture = settings.Language switch
+{
+    "ru" => "ru-RU",
+    "de" => "de-DE",
+    "fr" => "fr-FR",
+    "it" => "it-IT",
+    "es" => "es-ES",
+    "pt" => "pt-PT",
+    "pl" => "pl-PL",
+    "cs" => "cs-CZ",
+    "hu" => "hu-HU",
+    "ja" => "ja-JP",
+    "ko" => "ko-KR",
+    "zh-Hans" => "zh-Hans",
+    "zh-Hant" => "zh-Hant",
+    "nl" => "nl-NL",
+    "tr" => "tr-TR",
+    "sv" => "sv-SE",
+    "da" => "da-DK",
+    "nb" => "nb-NO",
+    "fi" => "fi-FI",
+    "pt-BR" => "pt-BR",
+    _ => "en-US",
+};
+CultureInfo.CurrentUICulture = new CultureInfo(culture);
+CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.CurrentUICulture;
+```
+
+Already-created controls keep the strings they were loaded with: changing the culture at runtime affects
+the next window or pane that is opened (or call `InitializeComponent()` / reload the view to refresh it).
+
+Per-culture formats: `CrystalStrings` contains the complete sentences and `Format(...)` templates
+(e.g. `Actionbar.SelectionFormat` = `Selected: {0}`), so pass a culture-aware string for the argument:
+
+```csharp
+string.Format(CultureInfo.CurrentUICulture, CrystalStrings.ActionbarSelectionFormat, count)
+```
+
+## Adding another language
+
+1. Copy `src/Crystal.UI/Resources/Strings.resx` (English, the neutral resource) to `Strings.<culture>.resx`
+   (e.g. `Strings.pl.resx`).
+2. Translate the `<value>` of every `<data name="...">` entry; do not rename the keys.
+3. Rebuild: the satellite assembly is picked up automatically, `Strings.pl.resx` needs no code changes.
+4. Add the new file to `LocalizationTests.Supported_languages_...` (the fixture of supported languages) and
+   a row to the `[InlineData]` cases of `Satellite_culture_switches_the_strings`;
+   `Every_satellite_declares_the_same_keys_as_the_neutral_resource` guards the key parity for every satellite.
+
+## What is localized, what is not
+
+- Localized: dialog buttons and titles, the search box hint and the "no results" text, the empty DataGrid
+  text, the Actionbar selection line and tooltips, the copy-text dialog ("Copied"), the snackbar action
+  area, and the automation names of icon-only buttons that come from a localized tooltip.
+- Not localized: the demo application and the sample windows (English, by design), developer-facing text
+  (exception messages, `[Obsolete]` reasons) and the `CrystalTheme` key names.
+- The accessibility names of icon-only buttons without a localized tooltip are English literals
+  (`Clear`, `Show password`, ...); see `docs/A11Y-FOCUS.md`.

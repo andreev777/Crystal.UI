@@ -4,13 +4,16 @@ using System.Windows.Controls;
 namespace Crystal.UI.Controls
 {
     /// <summary>
-    /// Расширенный <see cref="TreeView"/> с прямой двусторонней привязкой <see cref="BindableSelectedItem"/>,
-    /// событием <see cref="ItemCheckedChanged"/> и методами группового раскрытия/сворачивания.
+    /// Extended <see cref="TreeView"/> with a direct two-way <see cref="BindableSelectedItem"/> binding,
+    /// the <see cref="ItemCheckedChanged"/> event and group expand/collapse methods.
     /// </summary>
     public class CrystalTreeView : TreeView
     {
         private bool _isSyncingBindableSelectedItem;
 
+        /// <summary>
+        /// Identifies the <c>ItemCheckedChanged</c> routed event, shared with <c>TreeViewAssist</c>.
+        /// </summary>
         public static readonly RoutedEvent ItemCheckedChangedEvent =
             TreeViewAssist.ItemCheckedChangedEvent.AddOwner(typeof(CrystalTreeView));
 
@@ -21,12 +24,19 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(typeof(CrystalTreeView)));
         }
 
+        /// <summary>
+        /// Occurs when the checked state of a tree item changes.
+        /// </summary>
         public event EventHandler<TreeViewItemCheckedChangedEventArgs> ItemCheckedChanged
         {
             add => AddHandler(ItemCheckedChangedEvent, value);
             remove => RemoveHandler(ItemCheckedChangedEvent, value);
         }
 
+        /// <summary>
+        /// Identifies the <c>BindableSelectedItem</c> dependency property.
+        /// Bound two ways by default.
+        /// </summary>
         public static readonly DependencyProperty BindableSelectedItemProperty =
             DependencyProperty.Register(
                 nameof(BindableSelectedItem),
@@ -38,7 +48,7 @@ namespace Crystal.UI.Controls
                     OnBindableSelectedItemPropertyChanged));
 
         /// <summary>
-        /// Выбранный элемент дерева с поддержкой двусторонней MVVM-привязки.
+        /// Selected tree item with two-way MVVM binding support.
         /// </summary>
         public object? BindableSelectedItem
         {
@@ -54,6 +64,10 @@ namespace Crystal.UI.Controls
             TreeViewAssist.SelectItemInTree(treeView, e.NewValue);
         }
 
+        /// <summary>
+        /// Synchronizes <c>BindableSelectedItem</c> with the item the user has selected in the tree.
+        /// </summary>
+        /// <param name="e">The event data that carries the previously and currently selected items.</param>
         protected override void OnSelectedItemChanged(RoutedPropertyChangedEventArgs<object> e)
         {
             base.OnSelectedItemChanged(e);
@@ -73,12 +87,12 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>
-        /// Раскрывает все сгенерированные узлы дерева.
+        /// Expands all generated tree nodes.
         /// </summary>
         public void ExpandAll() => SetSubtreeExpandedRecursive(this, true);
 
         /// <summary>
-        /// Сворачивает все сгенерированные узлы дерева.
+        /// Collapses all generated tree nodes.
         /// </summary>
         public void CollapseAll() => SetSubtreeExpandedRecursive(this, false);
 

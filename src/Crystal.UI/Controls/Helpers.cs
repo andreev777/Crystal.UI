@@ -3,15 +3,22 @@ using System.Windows.Controls;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>Attached properties shared by the controls.</summary>
     public static class Helpers
     {
         #region NoScrollingBehaviour
 
+        /// <summary>Identifies the <c>NoScrollingBehaviour</c> attached property.</summary>
         public static readonly DependencyProperty NoScrollingBehaviourProperty
             = DependencyProperty.RegisterAttached("NoScrollingBehaviour", typeof(bool), typeof(Helpers), new UIPropertyMetadata(false, OnScrollingBehaviourChanged));
 
+        /// <summary>Gets the value of the <c>NoScrollingBehaviour</c> attached property for the specified element.</summary>
+        /// <param name="control">The control whose attached property value is being read.</param>
         public static bool GetNoScrollingBehaviour(Control control) => (bool)control.GetValue(NoScrollingBehaviourProperty);
 
+        /// <summary>Sets the value of the <c>NoScrollingBehaviour</c> attached property.</summary>
+        /// <param name="control">The control whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetNoScrollingBehaviour(Control control, bool value) => control.SetValue(NoScrollingBehaviourProperty, value);
 
         private static void OnScrollingBehaviourChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)

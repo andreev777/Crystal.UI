@@ -1,0 +1,61 @@
+﻿# ClashCheck — demo windows of a Revit clash detection plugin on Crystal.UI
+
+Sample UI of an imaginary Revit clash detection plugin,
+built on the **Crystal.UI** WPF library from this repository
+(https://github.com/andreev777/Crystal.UI). The plugin itself is not written — only the windows
+and demo data so you can see the visuals.
+
+The project references the library sources: `..\..\src\Crystal.UI\Crystal.UI.csproj`.
+
+## Windows
+
+| File | What it shows | Crystal.UI components |
+| --- | --- | --- |
+| `Windows/ClashSearchWindow.xaml` | Clash search: scope, A/B sets, tolerances, rules | `CrystalWindow`, `Card` (+Footer), `Tag`, Primary/Secondary/Outline/Link buttons, `ButtonAssist` (icons, Lg size) |
+| `Windows/ClashResultsWindow.xaml` | Results: summary 47 / 12 critical / 23 / 8 resolved, pair table | `DataGrid` + `DataGridAssist` (Label/Description/ToolbarContent/FooterContent), `Tag` in the status column, stat cards |
+| `Windows/ClashDetailWindow.xaml` | Clash card C-012: wall × pipe Ø110, intersection point, resolution | `Card`, `Tag` (Destructive/Warning), Eye/Focus/History/Check icons |
+| `Windows/ClashRulesWindow.xaml` | Check rules, ignorings, run history (tabs) | `TabControl`, `Tag`, Plus/Trash2/Download icons |
+
+The table data is `Models/DemoClashData.cs` (the same rows as in the screenshots).
+
+## Screenshots (`screenshots/`)
+
+- `01-search.png` — clash search
+- `02-results.png` — check results
+- `03-detail.png` — the C-012 clash card
+- `04-rules-dark.png` — check rules in the dark theme
+
+The screenshots are rendered from the HTML previews in `preview/` — in a Linux sandbox WPF cannot
+be run. The previews mirror the Crystal.UI theme one-to-one: the tokens are taken from
+`Themes/Palette/Palette.Light.xaml` / `Palette.Dark.xaml` and `Themes/Schemes/*.xaml`
+in the repository (background `#FFFFFF`/`#0D1117`, card `#FFFFFF`/`#151B23`, border `#D1D9E0`, primary `#0969DA`/`#1F6FEB`
+etc.), the fonts are the same Inter / Comfortaa / Geist Mono that are embedded in the library itself.
+The XAML windows in this project are shipped code: on Windows they produce the same windows.
+
+## Running on Windows
+
+Requires the .NET 8 SDK and Windows. The project references `src/Crystal.UI` of this repository:
+
+```powershell
+dotnet run --project samples/CrystalClashRevitDemo/CrystalClashRevitDemo.csproj
+```
+
+The start window is the search; the “Run check” button opens the results,
+double-clicking a table row opens the clash card, the gear/“Edit rules” opens the rules.
+
+If the library comes as a package, replace the ProjectReference with:
+
+```xml
+<PackageReference Include="Crystal.UI" Version="1.0.0" />
+```
+
+## Dark theme
+
+In `App.xaml` the theme is set in one line (`CrystalTheme`):
+
+```xml
+<crystal:CrystalTheme Theme="Dark" IncludeControls="False" />
+```
+
+Switch `Light` to `Dark` — all four windows repaint into the
+`Palette.Dark.xaml` palette (as in screenshot 04); the markup needs no changes.

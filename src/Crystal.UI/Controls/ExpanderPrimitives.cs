@@ -9,12 +9,15 @@ using System.Windows.Media.Media3D;
 namespace Crystal.UI.Controls
 {
     /// <summary>
-    /// Кнопка шапки <see cref="Expander"/>, изолирующая клики и ввод с клавиатуры
-    /// во вложенных интерактивных элементах внутри заголовка и слота действий.
+    /// Header button of <see cref="Expander"/> that isolates clicks and keyboard input
+    /// in nested interactive elements inside the header and the action slot.
     /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public class ExpanderHeaderToggleButton : ToggleButton
     {
+        /// <summary>
+        /// Identifies the <c>ExpandDirection</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty ExpandDirectionProperty =
             DependencyProperty.Register(
                 nameof(ExpandDirection),
@@ -22,12 +25,18 @@ namespace Crystal.UI.Controls
                 typeof(ExpanderHeaderToggleButton),
                 new PropertyMetadata(ExpandDirection.Down));
 
+        /// <summary>
+        /// Gets or sets the direction in which the expander content unfolds. Default is <c>ExpandDirection.Down</c>.
+        /// </summary>
         public ExpandDirection ExpandDirection
         {
             get => (ExpandDirection)GetValue(ExpandDirectionProperty);
             set => SetValue(ExpandDirectionProperty, value);
         }
 
+        /// <summary>
+        /// Identifies the <c>TogglePlacement</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty TogglePlacementProperty =
             DependencyProperty.Register(
                 nameof(TogglePlacement),
@@ -35,12 +44,19 @@ namespace Crystal.UI.Controls
                 typeof(ExpanderHeaderToggleButton),
                 new PropertyMetadata(ExpanderTogglePlacement.Right));
 
+        /// <summary>
+        /// Gets or sets the side of the header on which the toggle arrow is placed. Default is <c>ExpanderTogglePlacement.Right</c>.
+        /// </summary>
         public ExpanderTogglePlacement TogglePlacement
         {
             get => (ExpanderTogglePlacement)GetValue(TogglePlacementProperty);
             set => SetValue(TogglePlacementProperty, value);
         }
 
+        /// <summary>
+        /// Ignores a left mouse button press that comes from an interactive element nested inside the header; otherwise toggles the expander as usual.
+        /// </summary>
+        /// <param name="e">The event data that describes the mouse button press.</param>
         protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
         {
             if (IsFromNestedInteractiveElement(e.OriginalSource as DependencyObject))
@@ -49,6 +65,10 @@ namespace Crystal.UI.Controls
             base.OnMouseLeftButtonDown(e);
         }
 
+        /// <summary>
+        /// Ignores key presses that come from an interactive element nested inside the header; otherwise handles the key as usual.
+        /// </summary>
+        /// <param name="e">The event data that describes the key press.</param>
         protected override void OnKeyDown(KeyEventArgs e)
         {
             if (!ReferenceEquals(e.OriginalSource, this)

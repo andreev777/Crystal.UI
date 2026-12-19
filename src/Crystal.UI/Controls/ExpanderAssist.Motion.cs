@@ -1,0 +1,252 @@
+﻿using System.ComponentModel;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+
+namespace Crystal.UI.Controls
+{
+    /// <summary>
+    /// Attached properties for appearance, header slots, animation and grouping of an <c>Expander</c>;
+    /// this part covers the expand and collapse animation and the accordion group.
+    /// </summary>
+    public static partial class ExpanderAssist
+    {
+        #region Motion & Accordion GroupName
+
+        /// <summary>Identifies the <c>IsAnimated</c> attached property.</summary>
+        public static readonly DependencyProperty IsAnimatedProperty =
+            DependencyProperty.RegisterAttached(
+                "IsAnimated",
+                typeof(bool),
+                typeof(ExpanderAssist),
+                new FrameworkPropertyMetadata(BooleanBoxes.TrueBox));
+
+        /// <summary>Gets whether the expand and collapse of the expander is animated; on by default.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
+        public static bool GetIsAnimated(DependencyObject element)
+        {
+            if (element is null) throw new ArgumentNullException(nameof(element));
+            return (bool)element.GetValue(IsAnimatedProperty);
+        }
+
+        /// <summary>Sets whether the expand and collapse of the expander is animated.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
+        public static void SetIsAnimated(DependencyObject element, bool value)
+        {
+            if (element is null) throw new ArgumentNullException(nameof(element));
+            element.SetValue(IsAnimatedProperty, BooleanBoxes.Box(value));
+        }
+
+        /// <summary>Identifies the <c>AnimationDuration</c> attached property.</summary>
+        public static readonly DependencyProperty AnimationDurationProperty =
+            DependencyProperty.RegisterAttached(
+                "AnimationDuration",
+                typeof(Duration),
+                typeof(ExpanderAssist),
+                new FrameworkPropertyMetadata(_defaultAnimationDuration));
+
+        /// <summary>Gets how long the expand and collapse animation of the expander lasts.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
+        public static Duration GetAnimationDuration(DependencyObject element)
+        {
+            if (element is null) throw new ArgumentNullException(nameof(element));
+            return (Duration)element.GetValue(AnimationDurationProperty);
+        }
+
+        /// <summary>Sets how long the expand and collapse animation of the expander lasts.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
+        public static void SetAnimationDuration(DependencyObject element, Duration value)
+        {
+            if (element is null) throw new ArgumentNullException(nameof(element));
+            element.SetValue(AnimationDurationProperty, value);
+        }
+
+        /// <summary>
+        /// Combines several <see cref="Expander"/> controls into an accordion with single expansion:
+        /// opening one item automatically collapses the other items with the same <c>GroupName</c> within one root container/window.
+        /// </summary>
+        public static readonly DependencyProperty GroupNameProperty =
+            DependencyProperty.RegisterAttached(
+                "GroupName",
+                typeof(string),
+                typeof(ExpanderAssist),
+                new FrameworkPropertyMetadata(null, OnGroupNameChanged));
+
+        /// <summary>Gets the accordion group of the expander: expanders that share a group name collapse each other when one of them opens.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
+        public static string? GetGroupName(DependencyObject element)
+        {
+            if (element is null) throw new ArgumentNullException(nameof(element));
+            return (string?)element.GetValue(GroupNameProperty);
+        }
+
+        /// <summary>Sets the accordion group of the expander; an empty value leaves it out of any group.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
+        public static void SetGroupName(DependencyObject element, string? value)
+        {
+            if (element is null) throw new ArgumentNullException(nameof(element));
+            element.SetValue(GroupNameProperty, value);
+        }
+
+        private static void OnGroupNameChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (d is not Expander expander)
+                return;
+
+            var oldName = e.OldValue as string;
+            var newName = e.NewValue as string;
+
+            if (!string.IsNullOrEmpty(oldName))
+                UnregisterFromGroup(oldName!, expander);
+
+            if (!string.IsNullOrEmpty(newName))
+            {
+                RegisterInGroup(newName!, expander);
+                expander.Expanded -= OnGroupedExpanderExpanded;
+                expander.Expanded += OnGroupedExpanderExpanded;
+                expander.Loaded -= OnGroupedExpanderLoaded;
+                expander.Loaded += OnGroupedExpanderLoaded;
+
+                if (expander.IsExpanded && expander.IsLoaded)
+                    CollapsePeers(expander, newName!);
+            }
+            else
+            {
+                expander.Expanded -= OnGroupedExpanderExpanded;
+                expander.Loaded -= OnGroupedExpanderLoaded;
+            }
+        }
+
+        private static void OnGroupedExpanderLoaded(object sender, RoutedEventArgs e)
+        {
+            if (sender is Expander { IsExpanded: true } expander)
+            {
+                var groupName = GetGroupName(expander);
+                if (!string.IsNullOrEmpty(groupName))
+                    CollapsePeers(expander, groupName!);
+            }
+        }
+
+        private static void OnGroupedExpanderExpanded(object sender, RoutedEventArgs e)
+        {
+            if (!ReferenceEquals(sender, e.OriginalSource) || sender is not Expander expander)
+                return;
+
+            var groupName = GetGroupName(expander);
+            if (!string.IsNullOrEmpty(groupName))
+                CollapsePeers(expander, groupName!);
+        }
+
+        private static void RegisterInGroup(string groupName, Expander expander)
+        {
+            _accordionGroups ??= new Dictionary<string, List<WeakReference<Expander>>>(StringComparer.Ordinal);
+            if (!_accordionGroups.TryGetValue(groupName, out var list))
+            {
+                list = new List<WeakReference<Expander>>(4);
+                _accordionGroups[groupName] = list;
+            }
+
+            for (var i = list.Count - 1; i >= 0; i--)
+            {
+                if (!list[i].TryGetTarget(out var target))
+                    list.RemoveAt(i);
+                else if (ReferenceEquals(target, expander))
+                    return;
+            }
+
+            list.Add(new WeakReference<Expander>(expander));
+        }
+
+        private static void UnregisterFromGroup(string groupName, Expander expander)
+        {
+            if (_accordionGroups is null || !_accordionGroups.TryGetValue(groupName, out var list))
+                return;
+
+            for (var i = list.Count - 1; i >= 0; i--)
+            {
+                if (!list[i].TryGetTarget(out var target) || ReferenceEquals(target, expander))
+                    list.RemoveAt(i);
+            }
+
+            if (list.Count == 0)
+                _accordionGroups.Remove(groupName);
+        }
+
+        private static void CollapsePeers(Expander active, string groupName)
+        {
+            if (_accordionGroups is null || !_accordionGroups.TryGetValue(groupName, out var list))
+                return;
+
+            var activeScope = GetRootScope(active);
+
+            for (var i = list.Count - 1; i >= 0; i--)
+            {
+                if (!list[i].TryGetTarget(out var peer))
+                {
+                    list.RemoveAt(i);
+                    continue;
+                }
+
+                if (ReferenceEquals(peer, active) || !peer.IsExpanded)
+                    continue;
+
+                if (ReferenceEquals(GetRootScope(peer), activeScope))
+                    peer.SetCurrentValue(Expander.IsExpandedProperty, BooleanBoxes.FalseBox);
+            }
+        }
+
+        private static DependencyObject GetRootScope(DependencyObject element)
+        {
+            var current = element;
+            while (true)
+            {
+                var next = (current is Visual ? VisualTreeHelper.GetParent(current) : null)
+                           ?? LogicalTreeHelper.GetParent(current);
+                if (next is null)
+                    return current;
+
+                current = next;
+            }
+        }
+
+        #endregion Motion & Accordion GroupName
+
+        #region Validation Callbacks
+
+        private static bool IsValidUniformCornerRadiusOrNaN(object value)
+        {
+            var r = (double)value;
+            return !double.IsInfinity(r) && (double.IsNaN(r) || r >= 0.0);
+        }
+
+        private static bool IsValidCornerRadiusStruct(object value)
+        {
+            var cr = (CornerRadius)value;
+            return IsValidNonNegativeFinite(cr.TopLeft)
+                && IsValidNonNegativeFinite(cr.TopRight)
+                && IsValidNonNegativeFinite(cr.BottomRight)
+                && IsValidNonNegativeFinite(cr.BottomLeft);
+        }
+
+        private static bool IsValidNonNegativeFinite(double value)
+            => !double.IsNaN(value) && !double.IsInfinity(value) && value >= 0.0;
+
+        private static bool IsValidLengthOrAuto(object value)
+        {
+            var v = (double)value;
+            return !double.IsInfinity(v) && (double.IsNaN(v) || v >= 0.0);
+        }
+
+        private static bool IsValidFontSize(object value)
+        {
+            var v = (double)value;
+            return !double.IsNaN(v) && !double.IsInfinity(v) && v > 0.0;
+        }
+
+        #endregion Validation Callbacks
+
+    }
+}

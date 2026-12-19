@@ -4,7 +4,6 @@ using Crystal.UI.Windows.Options;
 using System;
 using System.Runtime.InteropServices;
 using System.Text;
-using System.Threading;
 using System.Windows;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
@@ -14,6 +13,9 @@ using System.Windows.Threading;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Base class of the Crystal dialog windows: a borderless, themed window with accept, reject, cancel and copy buttons, an Escape handler and a typed <c>CrystalDialogResult</c> outcome.
+    /// </summary>
     [TemplatePart(Name = _partAcceptButton, Type = typeof(ButtonBase))]
     [TemplatePart(Name = _partRejectButton, Type = typeof(ButtonBase))]
     [TemplatePart(Name = _partCancelButton, Type = typeof(ButtonBase))]
@@ -35,6 +37,9 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(typeof(CrystalDialogBase)));
         }
 
+        /// <summary>
+        /// Initializes a new instance of the <c>CrystalDialogBase</c> class with a borderless window, a centered owner start position and the default Crystal window chrome.
+        /// </summary>
         protected CrystalDialogBase()
         {
             CrystalThemeFallback.EnsureTheme(this);
@@ -57,6 +62,10 @@ namespace Crystal.UI.Controls
                 (_, _) => CloseWithResult(CrystalDialogResult.Canceled, dialogResult: false)));
         }
 
+        /// <summary>
+        /// Initializes a new instance of the <c>CrystalDialogBase</c> class and applies the options filled in by the given callback.
+        /// </summary>
+        /// <param name="configure">The callback that fills in the options of the dialog; <c>null</c> applies no options.</param>
         protected CrystalDialogBase(Action<CrystalDialogOptions>? configure) : this()
         {
             if (configure is null)
@@ -75,8 +84,14 @@ namespace Crystal.UI.Controls
         private DispatcherTimer? _copyFeedbackTimer;
         private bool _isClosingWithExplicitResult;
 
+        /// <summary>
+        /// Gets the result the dialog was closed with. It is <c>CrystalDialogResult.Canceled</c> when the dialog is closed without an explicit result.
+        /// </summary>
         public CrystalDialogResult Result { get; protected set; } = CrystalDialogResult.Canceled;
 
+        /// <summary>
+        /// Binds the accept, reject, cancel and copy buttons of the template, resets their feedback state and synchronizes the window chrome.
+        /// </summary>
         public override void OnApplyTemplate()
         {
             base.OnApplyTemplate();
@@ -91,13 +106,17 @@ namespace Crystal.UI.Controls
             SyncWindowChrome();
         }
 
+        /// <summary>
+        /// Pins the measured size of a resizable dialog that sizes to its content and switches <c>SizeToContent</c> to manual, so the window can afterwards be resized freely.
+        /// </summary>
+        /// <param name="e">The event data for the content-rendered event.</param>
         protected override void OnContentRendered(EventArgs e)
         {
             base.OnContentRendered(e);
 
-            // После того как HwndSource.AutoResized отцентрировал окно и подобрал стартовую высоту под текст,
-            // фиксируем стартовые размеры и переводим ресайзабельное окно в Manual — это снимает
-            // стартовый потолок MaxHeight у области лога и позволяет свободно тянуть окно за уголок.
+            // After HwndSource.AutoResized centered the window and fitted the initial height to the text,
+            // pin the start sizes and switch the resizable window to Manual — this lifts
+            // the initial MaxHeight cap of the log area and lets the window be dragged freely by its corner.
             if (ResizeMode is ResizeMode.CanResize or ResizeMode.CanResizeWithGrip &&
                 SizeToContent != SizeToContent.Manual &&
                 ActualWidth > 0 &&
@@ -109,6 +128,10 @@ namespace Crystal.UI.Controls
             }
         }
 
+        /// <summary>
+        /// Synchronizes the window chrome whenever the resize mode changes.
+        /// </summary>
+        /// <param name="e">The event data that describes the property that changed.</param>
         protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
         {
             base.OnPropertyChanged(e);
@@ -117,6 +140,10 @@ namespace Crystal.UI.Controls
                 SyncWindowChrome();
         }
 
+        /// <summary>
+        /// Closes the dialog with the canceled result when Escape is pressed, provided that the close or cancel button is shown.
+        /// </summary>
+        /// <param name="e">The event data that describes the key press.</param>
         protected override void OnPreviewKeyDown(KeyEventArgs e)
         {
             base.OnPreviewKeyDown(e);
@@ -131,6 +158,10 @@ namespace Crystal.UI.Controls
             }
         }
 
+        /// <summary>
+        /// Falls back to the canceled result when the dialog was closed without an explicit result, resets the copy feedback and detaches the template button handlers.
+        /// </summary>
+        /// <param name="e">The event data for the closed event.</param>
         protected override void OnClosed(EventArgs e)
         {
             if (!_isClosingWithExplicitResult)
@@ -170,15 +201,29 @@ namespace Crystal.UI.Controls
         private void OnCancelClick(object sender, RoutedEventArgs e)
             => OnCancel();
 
+        /// <summary>
+        /// Handles the accept button: closes the dialog with <c>CrystalDialogResult.Accepted</c> and a positive dialog result.
+        /// </summary>
         protected virtual void OnAccept()
             => CloseWithResult(CrystalDialogResult.Accepted, dialogResult: true);
 
+        /// <summary>
+        /// Handles the reject button: closes the dialog with <c>CrystalDialogResult.Rejected</c> and a negative dialog result.
+        /// </summary>
         protected virtual void OnReject()
             => CloseWithResult(CrystalDialogResult.Rejected, dialogResult: false);
 
+        /// <summary>
+        /// Handles the cancel button: closes the dialog with <c>CrystalDialogResult.Canceled</c> and a negative dialog result.
+        /// </summary>
         protected virtual void OnCancel()
             => CloseWithResult(CrystalDialogResult.Canceled, dialogResult: false);
 
+        /// <summary>
+        /// Closes the dialog with the given result. When the window runs in a modal loop the dialog result is assigned, otherwise the window is simply closed.
+        /// </summary>
+        /// <param name="result">The result the dialog closes with, reported through <c>Result</c>.</param>
+        /// <param name="dialogResult">The value assigned to <c>DialogResult</c> when the dialog runs in a modal loop.</param>
         protected void CloseWithResult(CrystalDialogResult result, bool? dialogResult)
         {
             _isClosingWithExplicitResult = true;
@@ -193,7 +238,7 @@ namespace Crystal.UI.Controls
                 }
                 catch (InvalidOperationException)
                 {
-                    // Окно было открыто через Show(), поверх которого открыт другой модальный цикл
+                    // The window was opened via Show(), with another modal loop opened on top of it
                 }
             }
 
@@ -204,16 +249,30 @@ namespace Crystal.UI.Controls
 
         #region Copy Text
 
-        private void OnCopyTextClick(object sender, RoutedEventArgs e)
+#pragma warning disable VSTHRD100 // A WPF click handler has to be async void; the whole body is wrapped in try/catch.
+        private async void OnCopyTextClick(object sender, RoutedEventArgs e)
         {
-            var text = BuildCopyableText();
-            if (string.IsNullOrEmpty(text))
-                return;
+            try
+            {
+                var text = BuildCopyableText();
+                if (string.IsNullOrEmpty(text))
+                    return;
 
-            if (TrySetClipboardText(text))
-                ShowCopyButtonFeedback();
+                if (await TrySetClipboardTextAsync(text))
+                    ShowCopyButtonFeedback();
+            }
+            catch (Exception ex)
+            {
+                // async void: an exception in the handler would otherwise crash the whole process.
+                System.Diagnostics.Trace.TraceError(ex.ToString());
+            }
         }
 
+#pragma warning restore VSTHRD100
+
+        /// <summary>
+        /// Builds the plain text the copy button places on the clipboard: the title, the message and the additional message when they are set.
+        /// </summary>
         protected virtual string BuildCopyableText()
         {
             var sb = new StringBuilder();
@@ -258,7 +317,7 @@ namespace Crystal.UI.Controls
             SetValue(_isTextCopiedPropertyKey, BooleanBoxes.FalseBox);
         }
 
-        private static bool TrySetClipboardText(string text)
+        private static async Task<bool> TrySetClipboardTextAsync(string text)
         {
             for (var attempt = 0; attempt < 5; attempt++)
             {
@@ -269,7 +328,8 @@ namespace Crystal.UI.Controls
                 }
                 catch (COMException)
                 {
-                    Thread.Sleep(20);
+                    // The clipboard may held by another process — wait without blocking the UI thread.
+                    await Task.Delay(20);
                 }
             }
 
@@ -280,6 +340,10 @@ namespace Crystal.UI.Controls
 
         #region Options & Chrome
 
+        /// <summary>
+        /// Applies the size, text, icon and button options to the dialog. Options that are not set keep their current value.
+        /// </summary>
+        /// <param name="options">The options to apply; <c>null</c> leaves the dialog unchanged.</param>
         protected void ApplyOptions(CrystalDialogOptions? options)
         {
             if (options is null)

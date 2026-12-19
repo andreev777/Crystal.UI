@@ -2,6 +2,7 @@
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>Helper methods to show a <c>Snackbar</c> of a window from code without holding a reference to it.</summary>
     public static class SnackbarHelper
     {
         private static readonly DependencyProperty ActiveShowCancellationProperty =
@@ -12,10 +13,15 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(null));
 
         /// <summary>
-        /// Находит <see cref="Snackbar"/> по имени в окне и показывает его на указанное время.
-        /// Если к <see cref="Snackbar"/> подключена <see cref="SnackbarMessageQueue"/> и передан <paramref name="message"/>,
-        /// сообщение ставится в очередь.
+        /// Finds a <see cref="Snackbar"/> by name in the window and shows it for the given time.
+        /// If a <see cref="SnackbarMessageQueue"/> is attached to the <see cref="Snackbar"/> and <paramref name="message"/> is passed,
+        /// the message is queued.
         /// </summary>
+        /// <param name="window">The window that contains the snackbar.</param>
+        /// <param name="snackbarName">The name of the snackbar to show.</param>
+        /// <param name="message">The message to show, or null to show the default one.</param>
+        /// <param name="kind">The semantic kind of the message.</param>
+        /// <param name="milliseconds">The time in milliseconds the message stays visible.</param>
         public static void ShowSnackbar(
             Window window,
             string snackbarName,
@@ -89,7 +95,7 @@ namespace Crystal.UI.Controls
             }
             catch (OperationCanceledException)
             {
-                // Перебито новым вызовом ShowSnackbar — оставляем активным новое сообщение.
+                // Superseded by a new ShowSnackbar call — keep the new message active.
             }
             finally
             {

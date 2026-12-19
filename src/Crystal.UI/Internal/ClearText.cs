@@ -5,16 +5,30 @@ using System.Windows.Input;
 
 namespace Crystal.UI.Internal
 {
+    /// <summary>
+    /// Attached behavior that binds a clear routed command to a text input so the input can be emptied
+    /// from a command, a key binding or a button.
+    /// </summary>
     public static class ClearText
     {
+        /// <summary>The routed command that clears the value of the element it is executed on.</summary>
         public static readonly RoutedCommand ClearCommand = new();
 
+        /// <summary>
+        /// Identifies the <c>HandlesClearCommand</c> attached property that adds or removes the clear command
+        /// binding on an element.
+        /// </summary>
         public static readonly DependencyProperty HandlesClearCommandProperty
             = DependencyProperty.RegisterAttached("HandlesClearCommand",
                 typeof(bool), typeof(ClearText), new PropertyMetadata(false, OnHandlesClearCommandChanged));
 
+        /// <summary>Gets whether the element handles the <c>ClearCommand</c>.</summary>
+        /// <param name="obj">The element whose attached property value is being read.</param>
         public static bool GetHandlesClearCommand(DependencyObject obj) => (bool)obj.GetValue(HandlesClearCommandProperty);
 
+        /// <summary>Sets whether the element handles the <c>ClearCommand</c>, binding or unbinding the command.</summary>
+        /// <param name="obj">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetHandlesClearCommand(DependencyObject obj, bool value) => obj.SetValue(HandlesClearCommandProperty, value);
 
         private static void OnHandlesClearCommandChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)

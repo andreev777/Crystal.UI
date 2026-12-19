@@ -5,30 +5,44 @@ using System.Windows.Media.Animation;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>Selects the thickness of a progress bar.</summary>
     public enum CrystalProgressSize
     {
+        /// <summary>Extra small size.</summary>
         Xs,
+        /// <summary>Small size.</summary>
         Sm,
+        /// <summary>Medium size.</summary>
         Md,
+        /// <summary>Large size.</summary>
         Lg
     }
 
+    /// <summary>Selects the color of the progress indicator of a progress bar.</summary>
     public enum CrystalProgressVariant
     {
+        /// <summary>Default variant, the primary color of the theme.</summary>
         Default,
+        /// <summary>Secondary variant, a muted and neutral color.</summary>
         Secondary,
+        /// <summary>Success variant, a green color.</summary>
         Success,
+        /// <summary>Warning variant, an amber color.</summary>
         Warning,
+        /// <summary>Destructive variant, a red color for failed or critical progress.</summary>
         Destructive,
+        /// <summary>Done variant, a violet color for completed progress.</summary>
         Done
     }
 
+    /// <summary>Provides attached properties for the size, color, corner radius and animation of progress bars and progress rings.</summary>
     public static class ProgressBarAssist
     {
         private static readonly CubicEase _smoothEasing = CreateFrozenCubicEase();
 
         #region Size
 
+        /// <summary>Identifies the <c>Size</c> attached property.</summary>
         public static readonly DependencyProperty SizeProperty =
             DependencyProperty.RegisterAttached(
                 "Size",
@@ -36,9 +50,14 @@ namespace Crystal.UI.Controls
                 typeof(ProgressBarAssist),
                 new PropertyMetadata(CrystalProgressSize.Md));
 
+        /// <summary>Gets the value of the <c>Size</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static CrystalProgressSize GetSize(DependencyObject element)
             => (CrystalProgressSize)element.GetValue(SizeProperty);
 
+        /// <summary>Sets the value of the <c>Size</c> attached property, the thickness preset of the progress indicator.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetSize(DependencyObject element, CrystalProgressSize value)
             => element.SetValue(SizeProperty, value);
 
@@ -46,6 +65,7 @@ namespace Crystal.UI.Controls
 
         #region Variant
 
+        /// <summary>Identifies the <c>Variant</c> attached property.</summary>
         public static readonly DependencyProperty VariantProperty =
             DependencyProperty.RegisterAttached(
                 "Variant",
@@ -53,9 +73,14 @@ namespace Crystal.UI.Controls
                 typeof(ProgressBarAssist),
                 new PropertyMetadata(CrystalProgressVariant.Default));
 
+        /// <summary>Gets the value of the <c>Variant</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static CrystalProgressVariant GetVariant(DependencyObject element)
             => (CrystalProgressVariant)element.GetValue(VariantProperty);
 
+        /// <summary>Sets the value of the <c>Variant</c> attached property, the color variant of the progress indicator.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetVariant(DependencyObject element, CrystalProgressVariant value)
             => element.SetValue(VariantProperty, value);
 
@@ -63,6 +88,7 @@ namespace Crystal.UI.Controls
 
         #region IsPill
 
+        /// <summary>Identifies the <c>IsPill</c> attached property.</summary>
         public static readonly DependencyProperty IsPillProperty =
             DependencyProperty.RegisterAttached(
                 "IsPill",
@@ -70,9 +96,14 @@ namespace Crystal.UI.Controls
                 typeof(ProgressBarAssist),
                 new PropertyMetadata(true, OnCornerGeometryInvalidated));
 
+        /// <summary>Gets the value of the <c>IsPill</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetIsPill(DependencyObject element)
             => (bool)element.GetValue(IsPillProperty);
 
+        /// <summary>Sets the value of the <c>IsPill</c> attached property, which rounds the ends of the indicator into a pill; enabled by default.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetIsPill(DependencyObject element, bool value)
             => element.SetValue(IsPillProperty, value);
 
@@ -80,6 +111,7 @@ namespace Crystal.UI.Controls
 
         #region CornerRadius
 
+        /// <summary>Identifies the <c>CornerRadius</c> attached property.</summary>
         public static readonly DependencyProperty CornerRadiusProperty =
             DependencyProperty.RegisterAttached(
                 "CornerRadius",
@@ -87,9 +119,14 @@ namespace Crystal.UI.Controls
                 typeof(ProgressBarAssist),
                 new PropertyMetadata(new CornerRadius(3), OnCornerGeometryInvalidated));
 
+        /// <summary>Gets the value of the <c>CornerRadius</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static CornerRadius GetCornerRadius(DependencyObject element)
             => (CornerRadius)element.GetValue(CornerRadiusProperty);
 
+        /// <summary>Sets the value of the <c>CornerRadius</c> attached property, the corner radius of the indicator used when it is not a pill.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetCornerRadius(DependencyObject element, CornerRadius value)
             => element.SetValue(CornerRadiusProperty, value);
 
@@ -104,9 +141,12 @@ namespace Crystal.UI.Controls
                 typeof(ProgressBarAssist),
                 new PropertyMetadata(new CornerRadius(3)));
 
+        /// <summary>Identifies the read only <c>EffectiveCornerRadius</c> attached property.</summary>
         public static readonly DependencyProperty EffectiveCornerRadiusProperty =
             EffectiveCornerRadiusPropertyKey.DependencyProperty;
 
+        /// <summary>Gets the value of the <c>EffectiveCornerRadius</c> attached property for the specified element, the radius the indicator actually uses after the pill state and the size are applied.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static CornerRadius GetEffectiveCornerRadius(DependencyObject element)
             => (CornerRadius)element.GetValue(EffectiveCornerRadiusProperty);
 
@@ -117,6 +157,7 @@ namespace Crystal.UI.Controls
 
         #region StrokeThickness
 
+        /// <summary>Identifies the <c>StrokeThickness</c> attached property.</summary>
         public static readonly DependencyProperty StrokeThicknessProperty =
             DependencyProperty.RegisterAttached(
                 "StrokeThickness",
@@ -124,9 +165,14 @@ namespace Crystal.UI.Controls
                 typeof(ProgressBarAssist),
                 new PropertyMetadata(2.5));
 
+        /// <summary>Gets the value of the <c>StrokeThickness</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static double GetStrokeThickness(DependencyObject element)
             => (double)element.GetValue(StrokeThicknessProperty);
 
+        /// <summary>Sets the value of the <c>StrokeThickness</c> attached property, the thickness of the stroke of a progress ring.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetStrokeThickness(DependencyObject element, double value)
             => element.SetValue(StrokeThicknessProperty, value);
 
@@ -134,6 +180,7 @@ namespace Crystal.UI.Controls
 
         #region IsSmoothAnimationEnabled
 
+        /// <summary>Identifies the <c>IsSmoothAnimationEnabled</c> attached property.</summary>
         public static readonly DependencyProperty IsSmoothAnimationEnabledProperty =
             DependencyProperty.RegisterAttached(
                 "IsSmoothAnimationEnabled",
@@ -141,9 +188,14 @@ namespace Crystal.UI.Controls
                 typeof(ProgressBarAssist),
                 new PropertyMetadata(true, OnIsSmoothAnimationEnabledChanged));
 
+        /// <summary>Gets the value of the <c>IsSmoothAnimationEnabled</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetIsSmoothAnimationEnabled(DependencyObject element)
             => (bool)element.GetValue(IsSmoothAnimationEnabledProperty);
 
+        /// <summary>Sets the value of the <c>IsSmoothAnimationEnabled</c> attached property, which animates changes of the value instead of jumping to them; enabled by default.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetIsSmoothAnimationEnabled(DependencyObject element, bool value)
             => element.SetValue(IsSmoothAnimationEnabledProperty, value);
 
@@ -151,6 +203,7 @@ namespace Crystal.UI.Controls
 
         #region SmoothAnimationDuration
 
+        /// <summary>Identifies the <c>SmoothAnimationDuration</c> attached property.</summary>
         public static readonly DependencyProperty SmoothAnimationDurationProperty =
             DependencyProperty.RegisterAttached(
                 "SmoothAnimationDuration",
@@ -158,9 +211,14 @@ namespace Crystal.UI.Controls
                 typeof(ProgressBarAssist),
                 new PropertyMetadata(new Duration(TimeSpan.FromMilliseconds(200))));
 
+        /// <summary>Gets the value of the <c>SmoothAnimationDuration</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Duration GetSmoothAnimationDuration(DependencyObject element)
             => (Duration)element.GetValue(SmoothAnimationDurationProperty);
 
+        /// <summary>Sets the value of the <c>SmoothAnimationDuration</c> attached property, the duration of the smooth value animation; two hundred milliseconds by default.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetSmoothAnimationDuration(DependencyObject element, Duration value)
             => element.SetValue(SmoothAnimationDurationProperty, value);
 
@@ -168,6 +226,7 @@ namespace Crystal.UI.Controls
 
         #region Internal Template Hooks
 
+        /// <summary>Identifies the <c>IsMonitoring</c> attached property used by the control templates to opt into value monitoring.</summary>
         public static readonly DependencyProperty IsMonitoringProperty =
             DependencyProperty.RegisterAttached(
                 "IsMonitoring",
@@ -175,12 +234,18 @@ namespace Crystal.UI.Controls
                 typeof(ProgressBarAssist),
                 new PropertyMetadata(false, OnIsMonitoringChanged));
 
+        /// <summary>Gets the value of the <c>IsMonitoring</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetIsMonitoring(DependencyObject element)
             => (bool)element.GetValue(IsMonitoringProperty);
 
+        /// <summary>Sets the value of the <c>IsMonitoring</c> attached property, which starts the monitoring of the progress value of the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetIsMonitoring(DependencyObject element, bool value)
             => element.SetValue(IsMonitoringProperty, value);
 
+        /// <summary>Identifies the <c>EnablePillClip</c> attached property used by the control templates to clip the indicator to its rounded shape.</summary>
         public static readonly DependencyProperty EnablePillClipProperty =
             DependencyProperty.RegisterAttached(
                 "EnablePillClip",
@@ -188,9 +253,14 @@ namespace Crystal.UI.Controls
                 typeof(ProgressBarAssist),
                 new PropertyMetadata(false, OnEnablePillClipChanged));
 
+        /// <summary>Gets the value of the <c>EnablePillClip</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetEnablePillClip(DependencyObject element)
             => (bool)element.GetValue(EnablePillClipProperty);
 
+        /// <summary>Sets the value of the <c>EnablePillClip</c> attached property, which clips the progress indicator to a pill shaped outline.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetEnablePillClip(DependencyObject element, bool value)
             => element.SetValue(EnablePillClipProperty, value);
 
@@ -262,7 +332,7 @@ namespace Crystal.UI.Controls
             if (max <= min || double.IsNaN(e.NewValue) || double.IsInfinity(e.NewValue))
                 return;
 
-            // 1. Линейный режим (анимация ширины визуального индикатора без вмешательства в PART_Indicator)
+            // 1. Linear mode (animates the width of the visual indicator without touching PART_Indicator)
             if (progressBar.Template?.FindName("PART_VisualIndicator", progressBar) is FrameworkElement visualIndicator &&
                 progressBar.Template.FindName("PART_Track", progressBar) is FrameworkElement track)
             {
@@ -287,7 +357,7 @@ namespace Crystal.UI.Controls
                 return;
             }
 
-            // 2. Круговой режим (анимация PART_Arc.Value с автоматическим возвратом к TemplateBinding)
+            // 2. Circular mode (animates PART_Arc.Value and automatically reverts to the TemplateBinding)
             if (progressBar.Template?.FindName("PART_Arc", progressBar) is Arc arc)
             {
                 var fromValue = arc.HasAnimatedProperties ? arc.Value : e.OldValue;

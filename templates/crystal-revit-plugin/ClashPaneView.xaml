@@ -1,0 +1,103 @@
+<UserControl x:Class="CrystalRevitPlugin.ClashPaneView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Crystal.UI.Controls;assembly=Crystal.UI">
+
+    <Grid Background="{DynamicResource Crystal.Brush.Background}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Pane header -->
+        <StackPanel Grid.Row="0" Margin="16,16,16,8">
+            <TextBlock Text="Clash search"
+                       FontFamily="{DynamicResource Crystal.FontFamily.Heading}"
+                       FontSize="{DynamicResource Crystal.FontSize.Heading}"
+                       FontWeight="SemiBold" />
+            <TextBlock Margin="0,4,0,0"
+                       Text="Checking intersections between sets of model elements"
+                       Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
+                       TextWrapping="Wrap" />
+        </StackPanel>
+
+        <!-- Sets and clearance -->
+        <StackPanel Grid.Row="1" Margin="16,0,16,8">
+            <TextBox controls:TextBoxAssist.Label="Set A"
+                     controls:TextBoxAssist.Hint="Walls and floors"
+                     Text="{Binding SetA, UpdateSourceTrigger=PropertyChanged}"
+                     Margin="0,0,0,8" />
+            <TextBox controls:TextBoxAssist.Label="Set B"
+                     controls:TextBoxAssist.Hint="Pipes and ducts"
+                     Text="{Binding SetB, UpdateSourceTrigger=PropertyChanged}"
+                     Margin="0,0,0,8" />
+            <TextBox controls:TextBoxAssist.Label="Tolerance, mm"
+                     controls:TextBoxAssist.Hint="10"
+                     Text="{Binding Tolerance, UpdateSourceTrigger=PropertyChanged}" />
+        </StackPanel>
+
+        <!-- Buttons and progress -->
+        <StackPanel Grid.Row="2" Margin="16,0,16,8">
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Check"
+                        Style="{StaticResource Crystal.Button.Primary}"
+                        controls:ButtonAssist.HasLeadingIcon="True"
+                        controls:ButtonAssist.LeadingIcon="Play"
+                        Command="{Binding ScanCommand}"
+                        Margin="0,0,8,0" />
+                <Button Content="Cancel"
+                        Style="{StaticResource Crystal.Button.Outline}"
+                        controls:ButtonAssist.HasLeadingIcon="True"
+                        controls:ButtonAssist.LeadingIcon="X"
+                        Command="{Binding CancelCommand}" />
+            </StackPanel>
+
+            <ProgressBar Margin="0,12,0,0"
+                         Minimum="0" Maximum="100"
+                         Value="{Binding Progress}" />
+
+            <TextBlock Margin="0,8,0,0"
+                       Text="{Binding Status}"
+                       Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
+                       TextWrapping="Wrap" />
+        </StackPanel>
+
+        <!-- Results -->
+        <ListView Grid.Row="3"
+                  Margin="16,0,16,16"
+                  ItemsSource="{Binding Results}"
+                  BorderThickness="1"
+                  Padding="6"
+                  Background="{DynamicResource Crystal.Brush.Background}"
+                  controls:ListViewAssist.UniformCornerRadius="8">
+            <ListView.ItemTemplate>
+                <DataTemplate>
+                    <Grid Margin="8,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <controls:Tag Grid.Column="0"
+                                      Content="{Binding Severity}"
+                                      Variant="Subtle"
+                                      Color="Destructive"
+                                      Margin="0,0,8,0"
+                                      VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1"
+                                   VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis"
+                                   Text="{Binding Pair}" />
+                    </Grid>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+
+        <!-- Notification queue: Snackbar for long operations (Loading → Success/Error) -->
+        <controls:Snackbar Grid.RowSpan="4"
+                           MessageQueue="{Binding MessageQueue}"
+                           Placement="BottomCenter"
+                           Margin="12" />
+    </Grid>
+</UserControl>

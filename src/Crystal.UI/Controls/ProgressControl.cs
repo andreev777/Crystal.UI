@@ -3,18 +3,26 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using Crystal.UI.Localization;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Progress indicator with an optional title, message, percentage text, counter and cancel button; it derives
+    /// from <c>RangeBase</c>, so <c>Value</c>, <c>Minimum</c> and <c>Maximum</c> drive the progress.
+    /// </summary>
     [TemplatePart(Name = PartProgressBarName, Type = typeof(ProgressBar))]
     public class ProgressControl : RangeBase
     {
+        /// <summary>Name of the template part that is the inner progress bar.</summary>
         public const string PartProgressBarName = "PART_ProgressBar";
 
+        /// <summary>Gets the inner progress bar taken from the template, if the template provides one.</summary>
         public ProgressBar? ProgressBar { get; private set; }
 
         #region IsIndeterminate
 
+        /// <summary>Identifies the <c>IsIndeterminate</c> dependency property.</summary>
         public static readonly DependencyProperty IsIndeterminateProperty =
             DependencyProperty.Register(
                 nameof(IsIndeterminate),
@@ -22,6 +30,7 @@ namespace Crystal.UI.Controls
                 typeof(ProgressControl),
                 new PropertyMetadata(false, OnPercentageSourceChanged));
 
+        /// <summary>Gets or sets whether the progress is indeterminate: the bar animates and no percentage is shown. Default is <c>false</c>.</summary>
         public bool IsIndeterminate
         {
             get => (bool)GetValue(IsIndeterminateProperty);
@@ -32,6 +41,7 @@ namespace Crystal.UI.Controls
 
         #region Variant & Size & SmoothAnimation
 
+        /// <summary>Identifies the <c>Variant</c> dependency property.</summary>
         public static readonly DependencyProperty VariantProperty =
             DependencyProperty.Register(
                 nameof(Variant),
@@ -39,12 +49,14 @@ namespace Crystal.UI.Controls
                 typeof(ProgressControl),
                 new PropertyMetadata(CrystalProgressVariant.Default));
 
+        /// <summary>Gets or sets the visual variant of the progress bar. Default is <c>CrystalProgressVariant.Default</c>.</summary>
         public CrystalProgressVariant Variant
         {
             get => (CrystalProgressVariant)GetValue(VariantProperty);
             set => SetValue(VariantProperty, value);
         }
 
+        /// <summary>Identifies the <c>ProgressSize</c> dependency property.</summary>
         public static readonly DependencyProperty ProgressSizeProperty =
             DependencyProperty.Register(
                 nameof(ProgressSize),
@@ -52,12 +64,14 @@ namespace Crystal.UI.Controls
                 typeof(ProgressControl),
                 new PropertyMetadata(CrystalProgressSize.Md));
 
+        /// <summary>Gets or sets the size of the progress indicator. Default is <c>CrystalProgressSize.Md</c>.</summary>
         public CrystalProgressSize ProgressSize
         {
             get => (CrystalProgressSize)GetValue(ProgressSizeProperty);
             set => SetValue(ProgressSizeProperty, value);
         }
 
+        /// <summary>Identifies the <c>IsSmoothAnimationEnabled</c> dependency property.</summary>
         public static readonly DependencyProperty IsSmoothAnimationEnabledProperty =
             DependencyProperty.Register(
                 nameof(IsSmoothAnimationEnabled),
@@ -65,6 +79,7 @@ namespace Crystal.UI.Controls
                 typeof(ProgressControl),
                 new PropertyMetadata(true));
 
+        /// <summary>Gets or sets whether the bar moves smoothly to a new value. The default is <c>true</c>.</summary>
         public bool IsSmoothAnimationEnabled
         {
             get => (bool)GetValue(IsSmoothAnimationEnabledProperty);
@@ -75,6 +90,7 @@ namespace Crystal.UI.Controls
 
         #region Title & Message
 
+        /// <summary>Identifies the <c>Title</c> dependency property.</summary>
         public static readonly DependencyProperty TitleProperty =
             DependencyProperty.Register(
                 nameof(Title),
@@ -82,12 +98,14 @@ namespace Crystal.UI.Controls
                 typeof(ProgressControl),
                 new PropertyMetadata(null));
 
+        /// <summary>Gets or sets the title shown above the progress bar.</summary>
         public object? Title
         {
             get => GetValue(TitleProperty);
             set => SetValue(TitleProperty, value);
         }
 
+        /// <summary>Identifies the <c>TitleTemplate</c> dependency property.</summary>
         public static readonly DependencyProperty TitleTemplateProperty =
             DependencyProperty.Register(
                 nameof(TitleTemplate),
@@ -95,12 +113,14 @@ namespace Crystal.UI.Controls
                 typeof(ProgressControl),
                 new PropertyMetadata(null));
 
+        /// <summary>Gets or sets the template used to display the title.</summary>
         public DataTemplate? TitleTemplate
         {
             get => (DataTemplate?)GetValue(TitleTemplateProperty);
             set => SetValue(TitleTemplateProperty, value);
         }
 
+        /// <summary>Identifies the <c>Message</c> dependency property.</summary>
         public static readonly DependencyProperty MessageProperty =
             DependencyProperty.Register(
                 nameof(Message),
@@ -108,12 +128,14 @@ namespace Crystal.UI.Controls
                 typeof(ProgressControl),
                 new PropertyMetadata(null));
 
+        /// <summary>Gets or sets the message shown under the progress bar.</summary>
         public object? Message
         {
             get => GetValue(MessageProperty);
             set => SetValue(MessageProperty, value);
         }
 
+        /// <summary>Identifies the <c>MessageTemplate</c> dependency property.</summary>
         public static readonly DependencyProperty MessageTemplateProperty =
             DependencyProperty.Register(
                 nameof(MessageTemplate),
@@ -121,6 +143,7 @@ namespace Crystal.UI.Controls
                 typeof(ProgressControl),
                 new PropertyMetadata(null));
 
+        /// <summary>Gets or sets the template used to display the message.</summary>
         public DataTemplate? MessageTemplate
         {
             get => (DataTemplate?)GetValue(MessageTemplateProperty);
@@ -131,6 +154,7 @@ namespace Crystal.UI.Controls
 
         #region Percentage & Counter
 
+        /// <summary>Identifies the <c>Percentage</c> dependency property.</summary>
         public static readonly DependencyProperty PercentageProperty =
             DependencyProperty.Register(
                 nameof(Percentage),
@@ -139,7 +163,7 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(null, OnPercentageSourceChanged));
 
         /// <summary>
-        /// Пользовательское содержимое процента (если задано, перекрывает авто-расчет).
+        /// Custom percentage content (when set, it overrides the automatic calculation).
         /// </summary>
         public object? Percentage
         {
@@ -147,6 +171,7 @@ namespace Crystal.UI.Controls
             set => SetValue(PercentageProperty, value);
         }
 
+        /// <summary>Identifies the <c>ShowPercentage</c> dependency property.</summary>
         public static readonly DependencyProperty ShowPercentageProperty =
             DependencyProperty.Register(
                 nameof(ShowPercentage),
@@ -155,8 +180,8 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(false, OnPercentageSourceChanged));
 
         /// <summary>
-        /// Автоматически вычислять и показывать процент выполнения (при <c>IsIndeterminate == false</c>),
-        /// когда свойство <see cref="Percentage"/> не задано вручную.
+        /// Automatically compute and show the completion percentage (when <c>IsIndeterminate == false</c>),
+        /// when the <see cref="Percentage"/> property is not set manually.
         /// </summary>
         public bool ShowPercentage
         {
@@ -164,6 +189,7 @@ namespace Crystal.UI.Controls
             set => SetValue(ShowPercentageProperty, value);
         }
 
+        /// <summary>Identifies the <c>PercentageStringFormat</c> dependency property.</summary>
         public static readonly DependencyProperty PercentageStringFormatProperty =
             DependencyProperty.Register(
                 nameof(PercentageStringFormat),
@@ -171,6 +197,7 @@ namespace Crystal.UI.Controls
                 typeof(ProgressControl),
                 new PropertyMetadata("{0:0}%", OnPercentageSourceChanged));
 
+        /// <summary>Gets or sets the format string of the percentage text. Default is <c>{0:0}%</c>.</summary>
         public string PercentageStringFormat
         {
             get => (string)GetValue(PercentageStringFormatProperty);
@@ -184,9 +211,11 @@ namespace Crystal.UI.Controls
                 typeof(ProgressControl),
                 new PropertyMetadata(0.0));
 
+        /// <summary>Identifies the <c>ComputedPercentage</c> read-only dependency property.</summary>
         public static readonly DependencyProperty ComputedPercentageProperty =
             ComputedPercentagePropertyKey.DependencyProperty;
 
+        /// <summary>Gets the completion percentage computed from <c>Value</c>, <c>Minimum</c> and <c>Maximum</c>.</summary>
         public double ComputedPercentage
         {
             get => (double)GetValue(ComputedPercentageProperty);
@@ -200,15 +229,21 @@ namespace Crystal.UI.Controls
                 typeof(ProgressControl),
                 new PropertyMetadata(null));
 
+        /// <summary>Identifies the <c>DisplayPercentage</c> read-only dependency property.</summary>
         public static readonly DependencyProperty DisplayPercentageProperty =
             DisplayPercentagePropertyKey.DependencyProperty;
 
+        /// <summary>
+        /// Gets the content shown as the percentage text: the custom <c>Percentage</c> when it is set, the formatted
+        /// computed percentage when <c>ShowPercentage</c> is set, otherwise <c>null</c>.
+        /// </summary>
         public object? DisplayPercentage
         {
             get => GetValue(DisplayPercentageProperty);
             private set => SetValue(DisplayPercentagePropertyKey, value);
         }
 
+        /// <summary>Identifies the <c>Counter</c> dependency property.</summary>
         public static readonly DependencyProperty CounterProperty =
             DependencyProperty.Register(
                 nameof(Counter),
@@ -216,6 +251,7 @@ namespace Crystal.UI.Controls
                 typeof(ProgressControl),
                 new PropertyMetadata(null));
 
+        /// <summary>Gets or sets the counter shown next to the progress bar, such as the count of processed items.</summary>
         public object? Counter
         {
             get => GetValue(CounterProperty);
@@ -226,6 +262,7 @@ namespace Crystal.UI.Controls
 
         #region Cancel Button
 
+        /// <summary>Identifies the <c>ShowCancelButton</c> dependency property.</summary>
         public static readonly DependencyProperty ShowCancelButtonProperty =
             DependencyProperty.Register(
                 nameof(ShowCancelButton),
@@ -233,25 +270,29 @@ namespace Crystal.UI.Controls
                 typeof(ProgressControl),
                 new PropertyMetadata(false));
 
+        /// <summary>Gets or sets whether the cancel button is shown. Default is <c>false</c>.</summary>
         public bool ShowCancelButton
         {
             get => (bool)GetValue(ShowCancelButtonProperty);
             set => SetValue(ShowCancelButtonProperty, value);
         }
 
+        /// <summary>Identifies the <c>CancelButtonContent</c> dependency property.</summary>
         public static readonly DependencyProperty CancelButtonContentProperty =
             DependencyProperty.Register(
                 nameof(CancelButtonContent),
                 typeof(object),
                 typeof(ProgressControl),
-                new PropertyMetadata("Отменить"));
+                new PropertyMetadata(CrystalStrings.ProgressCancel));
 
+        /// <summary>Gets or sets the content of the cancel button; the localized cancel caption by default.</summary>
         public object? CancelButtonContent
         {
             get => GetValue(CancelButtonContentProperty);
             set => SetValue(CancelButtonContentProperty, value);
         }
 
+        /// <summary>Identifies the <c>CancelCommand</c> dependency property.</summary>
         public static readonly DependencyProperty CancelCommandProperty =
             DependencyProperty.Register(
                 nameof(CancelCommand),
@@ -259,12 +300,14 @@ namespace Crystal.UI.Controls
                 typeof(ProgressControl),
                 new PropertyMetadata(null));
 
+        /// <summary>Gets or sets the command executed by the cancel button.</summary>
         public ICommand? CancelCommand
         {
             get => (ICommand?)GetValue(CancelCommandProperty);
             set => SetValue(CancelCommandProperty, value);
         }
 
+        /// <summary>Identifies the <c>CancelCommandParameter</c> dependency property.</summary>
         public static readonly DependencyProperty CancelCommandParameterProperty =
             DependencyProperty.Register(
                 nameof(CancelCommandParameter),
@@ -272,6 +315,7 @@ namespace Crystal.UI.Controls
                 typeof(ProgressControl),
                 new PropertyMetadata(null));
 
+        /// <summary>Gets or sets the parameter passed to the cancel command.</summary>
         public object? CancelCommandParameter
         {
             get => GetValue(CancelCommandParameterProperty);
@@ -299,29 +343,40 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(false));
         }
 
+        /// <summary>Initializes a new instance of the <c>ProgressControl</c> class.</summary>
         public ProgressControl()
         {
             UpdatePercentageState();
         }
 
+        /// <summary>Applies the template and takes the inner progress bar part.</summary>
         public override void OnApplyTemplate()
         {
             base.OnApplyTemplate();
             ProgressBar = GetTemplateChild(PartProgressBarName) as ProgressBar;
         }
 
+        /// <summary>Updates the computed percentage after the minimum changed.</summary>
+        /// <param name="oldMinimum">The previous minimum value.</param>
+        /// <param name="newMinimum">The new minimum value.</param>
         protected override void OnMinimumChanged(double oldMinimum, double newMinimum)
         {
             base.OnMinimumChanged(oldMinimum, newMinimum);
             UpdatePercentageState();
         }
 
+        /// <summary>Updates the computed percentage after the maximum changed.</summary>
+        /// <param name="oldMaximum">The previous maximum value.</param>
+        /// <param name="newMaximum">The new maximum value.</param>
         protected override void OnMaximumChanged(double oldMaximum, double newMaximum)
         {
             base.OnMaximumChanged(oldMaximum, newMaximum);
             UpdatePercentageState();
         }
 
+        /// <summary>Updates the computed percentage after the value changed.</summary>
+        /// <param name="oldValue">The previous value of the range.</param>
+        /// <param name="newValue">The new value of the range.</param>
         protected override void OnValueChanged(double oldValue, double newValue)
         {
             base.OnValueChanged(oldValue, newValue);

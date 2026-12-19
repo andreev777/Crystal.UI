@@ -5,10 +5,23 @@ using Crystal.UI.Controls;
 
 namespace Crystal.UI.Converters
 {
+    /// <summary>
+    /// Converts an <c>Elevation</c> into a fresh copy of the drop shadow effect for that elevation.
+    /// </summary>
     public class ShadowConverter : IValueConverter
     {
+        /// <summary>
+        /// Gets the shared converter instance.
+        /// </summary>
         public static readonly ShadowConverter Instance = new();
 
+        /// <summary>
+        /// Returns a copy of the drop shadow effect of the given elevation, or <c>null</c> when the value is not an elevation.
+        /// </summary>
+        /// <param name="value">The value produced by the binding source.</param>
+        /// <param name="targetType">The type of the binding target property.</param>
+        /// <param name="parameter">The converter parameter to use.</param>
+        /// <param name="culture">The culture to use in the conversion.</param>
         public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             return value switch
@@ -18,12 +31,23 @@ namespace Crystal.UI.Converters
             };
         }
 
+        /// <summary>
+        /// Not supported; the conversion is one way only.
+        /// </summary>
+        /// <param name="value">The value that the binding target produces.</param>
+        /// <param name="targetType">The type of the binding source property.</param>
+        /// <param name="parameter">The converter parameter to use.</param>
+        /// <param name="culture">The culture to use in the conversion.</param>
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             throw new NotImplementedException();
         }
 
-        public static DropShadowEffect Convert(Elevation elevation) => ElevationAssist.GetDropShadow(elevation);
+        /// <summary>
+        /// Returns the shared drop shadow effect registered for the given elevation.
+        /// </summary>
+        /// <param name="elevation">The elevation level whose shared drop shadow is returned.</param>
+        public static DropShadowEffect? Convert(Elevation elevation) => ElevationAssist.GetDropShadow(elevation);
 
         private static DropShadowEffect? Clone(DropShadowEffect? dropShadowEffect)
         {

@@ -2,10 +2,19 @@
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>Vertical navigation rail: a narrow <c>SideNavigation</c> whose items are <c>FirstLevelNavigationItem</c> entries shown as icons.</summary>
     public class NavigationRail : SideNavigation
     {
+        /// <summary>
+        /// Fills the items control with the given first level navigation items and restores the selection,
+        /// throwing a <c>NotSupportedException</c> for any other item type.
+        /// </summary>
+        /// <param name="values">The first level navigation items to fill the control with.</param>
         protected override void InitItems(IList? values)
         {
+            if (NavigationItemsControl == null)
+                return;
+
             var navigationItems = new List<FirstLevelNavigationItem>();
 
             if (values != null)
@@ -18,7 +27,7 @@ namespace Crystal.UI.Controls
                     }
                     else
                     {
-                        throw new NotSupportedException($"Not supported item type {item.GetType().FullName}");
+                        throw new NotSupportedException($"Not supported item type {item?.GetType().FullName ?? "null"}");
                     }
                 }
             }

@@ -1,0 +1,30 @@
+name: Idea or improvement
+description: A new component, a design system rule or an improvement to an existing one
+labels: [ "enhancement" ]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Which problem does it solve
+      placeholder: "In the clash check plugin we need ..."
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      placeholder: "Component / token / behavior ..."
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - "Component"
+        - "Tokens / themes"
+        - "Infrastructure (build, CI, package)"
+        - "Documentation"
+        - "Other"

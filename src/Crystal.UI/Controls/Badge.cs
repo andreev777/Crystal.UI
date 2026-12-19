@@ -7,34 +7,54 @@ using System.Windows.Media.Animation;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>Colour variants of the <c>Badge</c> control.</summary>
     public enum CrystalBadgeVariant
     {
+        /// <summary>Destructive red variant, for errors and counts that need attention.</summary>
         Destructive,
+        /// <summary>Primary accent variant.</summary>
         Primary,
+        /// <summary>Secondary variant on the muted surface.</summary>
         Secondary,
+        /// <summary>Neutral grey variant.</summary>
         Neutral,
+        /// <summary>Success green variant.</summary>
         Success,
+        /// <summary>Warning yellow variant.</summary>
         Warning,
+        /// <summary>Done blue variant, marking completed work.</summary>
         Done,
+        /// <summary>Outlined variant with a transparent background.</summary>
         Outline
     }
 
+    /// <summary>Position of the badge around the content it is attached to.</summary>
     public enum BadgePlacementMode
     {
+        /// <summary>Above and to the left of the content.</summary>
         TopLeft,
+        /// <summary>Above and centred on the content.</summary>
         Top,
+        /// <summary>Above and to the right of the content.</summary>
         TopRight,
+        /// <summary>To the right of the content.</summary>
         Right,
+        /// <summary>Below and to the right of the content.</summary>
         BottomRight,
+        /// <summary>Below and centred on the content.</summary>
         Bottom,
+        /// <summary>Below and to the left of the content.</summary>
         BottomLeft,
+        /// <summary>To the left of the content.</summary>
         Left
     }
 
+    /// <summary>Small count or status label shown over the item it marks, such as an icon, a tab or a navigation entry.</summary>
     [ContentProperty(nameof(Value))]
     [TemplatePart(Name = RootPartName, Type = typeof(FrameworkElement))]
-    public class Badge : Control
+    public partial class Badge : Control
     {
+        /// <summary>Name of the badge surface template part (<c>PART_Root</c>).</summary>
         public const string RootPartName = "PART_Root";
 
         private FrameworkElement? _rootElement;
@@ -47,285 +67,14 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(typeof(Badge)));
         }
 
+        /// <summary>Initializes a new instance of the <c>Badge</c> class and derives its visible text from the current property values.</summary>
         public Badge()
         {
             UpdateBadgeState(triggerAnimation: false);
         }
 
-        #region Value & Formatting
 
-        public static readonly DependencyProperty ValueProperty =
-            DependencyProperty.Register(
-                nameof(Value),
-                typeof(object),
-                typeof(Badge),
-                new FrameworkPropertyMetadata(null, OnValueChanged));
-
-        public object? Value
-        {
-            get => GetValue(ValueProperty);
-            set => SetValue(ValueProperty, value);
-        }
-
-        public static readonly DependencyProperty ValueTemplateProperty =
-            DependencyProperty.Register(
-                nameof(ValueTemplate),
-                typeof(DataTemplate),
-                typeof(Badge),
-                new PropertyMetadata(null));
-
-        public DataTemplate? ValueTemplate
-        {
-            get => (DataTemplate?)GetValue(ValueTemplateProperty);
-            set => SetValue(ValueTemplateProperty, value);
-        }
-
-        public static readonly DependencyProperty ValueStringFormatProperty =
-            DependencyProperty.Register(
-                nameof(ValueStringFormat),
-                typeof(string),
-                typeof(Badge),
-                new PropertyMetadata(null));
-
-        public string? ValueStringFormat
-        {
-            get => (string?)GetValue(ValueStringFormatProperty);
-            set => SetValue(ValueStringFormatProperty, value);
-        }
-
-        public static readonly DependencyProperty MaxValueProperty =
-            DependencyProperty.Register(
-                nameof(MaxValue),
-                typeof(int),
-                typeof(Badge),
-                new FrameworkPropertyMetadata(99, OnFormattingPropertyChanged));
-
-        /// <summary>
-        /// Максимальное число до сокращения в "{MaxValue}+". Значение &lt;= 0 отключает лимит.
-        /// </summary>
-        public int MaxValue
-        {
-            get => (int)GetValue(MaxValueProperty);
-            set => SetValue(MaxValueProperty, value);
-        }
-
-        public static readonly DependencyProperty ShowZeroProperty =
-            DependencyProperty.Register(
-                nameof(ShowZero),
-                typeof(bool),
-                typeof(Badge),
-                new FrameworkPropertyMetadata(false, OnFormattingPropertyChanged));
-
-        public bool ShowZero
-        {
-            get => (bool)GetValue(ShowZeroProperty);
-            set => SetValue(ShowZeroProperty, value);
-        }
-
-        public static readonly DependencyProperty IsDotProperty =
-            DependencyProperty.Register(
-                nameof(IsDot),
-                typeof(bool),
-                typeof(Badge),
-                new FrameworkPropertyMetadata(false, OnFormattingPropertyChanged));
-
-        public bool IsDot
-        {
-            get => (bool)GetValue(IsDotProperty);
-            set => SetValue(IsDotProperty, value);
-        }
-
-        #endregion Value & Formatting
-
-        #region Appearance & Cutout
-
-        public static readonly DependencyProperty VariantProperty =
-            DependencyProperty.Register(
-                nameof(Variant),
-                typeof(CrystalBadgeVariant),
-                typeof(Badge),
-                new PropertyMetadata(CrystalBadgeVariant.Destructive));
-
-        public CrystalBadgeVariant Variant
-        {
-            get => (CrystalBadgeVariant)GetValue(VariantProperty);
-            set => SetValue(VariantProperty, value);
-        }
-
-        public static readonly DependencyProperty IsPillProperty =
-            DependencyProperty.Register(
-                nameof(IsPill),
-                typeof(bool),
-                typeof(Badge),
-                new FrameworkPropertyMetadata(true, OnCornerPropertyChanged));
-
-        public bool IsPill
-        {
-            get => (bool)GetValue(IsPillProperty);
-            set => SetValue(IsPillProperty, value);
-        }
-
-        public static readonly DependencyProperty CornerRadiusProperty =
-            DependencyProperty.Register(
-                nameof(CornerRadius),
-                typeof(CornerRadius),
-                typeof(Badge),
-                new FrameworkPropertyMetadata(new CornerRadius(9), OnCornerPropertyChanged));
-
-        public CornerRadius CornerRadius
-        {
-            get => (CornerRadius)GetValue(CornerRadiusProperty);
-            set => SetValue(CornerRadiusProperty, value);
-        }
-
-        public static readonly DependencyProperty ShowCutoutProperty =
-            DependencyProperty.Register(
-                nameof(ShowCutout),
-                typeof(bool),
-                typeof(Badge),
-                new FrameworkPropertyMetadata(false, OnCornerPropertyChanged));
-
-        public bool ShowCutout
-        {
-            get => (bool)GetValue(ShowCutoutProperty);
-            set => SetValue(ShowCutoutProperty, value);
-        }
-
-        public static readonly DependencyProperty CutoutBrushProperty =
-            DependencyProperty.Register(
-                nameof(CutoutBrush),
-                typeof(Brush),
-                typeof(Badge),
-                new PropertyMetadata(null));
-
-        public Brush? CutoutBrush
-        {
-            get => (Brush?)GetValue(CutoutBrushProperty);
-            set => SetValue(CutoutBrushProperty, value);
-        }
-
-        public static readonly DependencyProperty CutoutThicknessProperty =
-            DependencyProperty.Register(
-                nameof(CutoutThickness),
-                typeof(Thickness),
-                typeof(Badge),
-                new FrameworkPropertyMetadata(new Thickness(2), OnCornerPropertyChanged));
-
-        public Thickness CutoutThickness
-        {
-            get => (Thickness)GetValue(CutoutThicknessProperty);
-            set => SetValue(CutoutThicknessProperty, value);
-        }
-
-        #endregion Appearance & Cutout
-
-        #region Animation & Events
-
-        public static readonly DependencyProperty AnimateOnChangeProperty =
-            DependencyProperty.Register(
-                nameof(AnimateOnChange),
-                typeof(bool),
-                typeof(Badge),
-                new PropertyMetadata(true));
-
-        public bool AnimateOnChange
-        {
-            get => (bool)GetValue(AnimateOnChangeProperty);
-            set => SetValue(AnimateOnChangeProperty, value);
-        }
-
-        public static readonly DependencyProperty ValueChangedStoryboardProperty =
-            DependencyProperty.Register(
-                nameof(ValueChangedStoryboard),
-                typeof(Storyboard),
-                typeof(Badge),
-                new PropertyMetadata(null));
-
-        public Storyboard? ValueChangedStoryboard
-        {
-            get => (Storyboard?)GetValue(ValueChangedStoryboardProperty);
-            set => SetValue(ValueChangedStoryboardProperty, value);
-        }
-
-        public static readonly RoutedEvent ValueChangedEvent =
-            EventManager.RegisterRoutedEvent(
-                nameof(ValueChanged),
-                RoutingStrategy.Bubble,
-                typeof(RoutedPropertyChangedEventHandler<object?>),
-                typeof(Badge));
-
-        public event RoutedPropertyChangedEventHandler<object?> ValueChanged
-        {
-            add => AddHandler(ValueChangedEvent, value);
-            remove => RemoveHandler(ValueChangedEvent, value);
-        }
-
-        #endregion Animation & Events
-
-        #region Read-Only Computed Properties
-
-        private static readonly DependencyPropertyKey DisplayValuePropertyKey =
-            DependencyProperty.RegisterReadOnly(
-                nameof(DisplayValue),
-                typeof(object),
-                typeof(Badge),
-                new PropertyMetadata(null));
-
-        public static readonly DependencyProperty DisplayValueProperty = DisplayValuePropertyKey.DependencyProperty;
-
-        public object? DisplayValue
-        {
-            get => GetValue(DisplayValueProperty);
-            private set => SetValue(DisplayValuePropertyKey, value);
-        }
-
-        private static readonly DependencyPropertyKey IsBadgeVisiblePropertyKey =
-            DependencyProperty.RegisterReadOnly(
-                nameof(IsBadgeVisible),
-                typeof(bool),
-                typeof(Badge),
-                new PropertyMetadata(false));
-
-        public static readonly DependencyProperty IsBadgeVisibleProperty = IsBadgeVisiblePropertyKey.DependencyProperty;
-
-        public bool IsBadgeVisible
-        {
-            get => (bool)GetValue(IsBadgeVisibleProperty);
-            private set => SetValue(IsBadgeVisiblePropertyKey, value);
-        }
-
-        private static readonly DependencyPropertyKey EffectiveCornerRadiusPropertyKey =
-            DependencyProperty.RegisterReadOnly(
-                nameof(EffectiveCornerRadius),
-                typeof(CornerRadius),
-                typeof(Badge),
-                new PropertyMetadata(new CornerRadius(9)));
-
-        public static readonly DependencyProperty EffectiveCornerRadiusProperty = EffectiveCornerRadiusPropertyKey.DependencyProperty;
-
-        public CornerRadius EffectiveCornerRadius
-        {
-            get => (CornerRadius)GetValue(EffectiveCornerRadiusProperty);
-            private set => SetValue(EffectiveCornerRadiusPropertyKey, value);
-        }
-
-        private static readonly DependencyPropertyKey EffectiveOuterCornerRadiusPropertyKey =
-            DependencyProperty.RegisterReadOnly(
-                nameof(EffectiveOuterCornerRadius),
-                typeof(CornerRadius),
-                typeof(Badge),
-                new PropertyMetadata(new CornerRadius(9)));
-
-        public static readonly DependencyProperty EffectiveOuterCornerRadiusProperty = EffectiveOuterCornerRadiusPropertyKey.DependencyProperty;
-
-        public CornerRadius EffectiveOuterCornerRadius
-        {
-            get => (CornerRadius)GetValue(EffectiveOuterCornerRadiusProperty);
-            private set => SetValue(EffectiveOuterCornerRadiusPropertyKey, value);
-        }
-
-        #endregion Read-Only Computed Properties
-
+        /// <summary>Finds the root template part, refreshes the corner radii and plays a change animation that was deferred until the template was applied.</summary>
         public override void OnApplyTemplate()
         {
             base.OnApplyTemplate();
@@ -339,6 +88,8 @@ namespace Crystal.UI.Controls
             }
         }
 
+        /// <summary>Recomputes the inner and outer corner radii for the new size so the pill shape and the cutout stay in sync.</summary>
+        /// <param name="sizeInfo">The event data that carries the new size of the element.</param>
         protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)
         {
             base.OnRenderSizeChanged(sizeInfo);

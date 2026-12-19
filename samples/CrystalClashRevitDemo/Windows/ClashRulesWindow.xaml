@@ -1,0 +1,219 @@
+<controls:CrystalWindow x:Class="CrystalClashRevitDemo.Windows.ClashRulesWindow"
+                        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                        xmlns:controls="clr-namespace:Crystal.UI.Controls;assembly=Crystal.UI"
+                        Style="{DynamicResource Crystal.Window}"
+                        Title="ClashCheck · Check rules"
+                        Version="dark theme — see App.xaml"
+                        Width="1180" Height="860"
+                        MinWidth="920" MinHeight="640"
+                        WindowStartupLocation="CenterScreen">
+
+    <DockPanel Margin="20">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+            <Button Content="Add rule" DockPanel.Dock="Right"
+                    Style="{StaticResource Crystal.Button.Primary}"
+                    controls:ButtonAssist.HasLeadingIcon="True"
+                    controls:ButtonAssist.LeadingIcon="Plus" />
+            <StackPanel>
+                <TextBlock Text="Check rules"
+                           FontFamily="{DynamicResource Crystal.FontFamily.Heading}"
+                           FontSize="{DynamicResource Crystal.FontSize.Heading}"
+                           FontWeight="SemiBold" />
+                <TextBlock Margin="0,4,0,0"
+                           Text="In the Crystal.UI dark theme (Theme=&quot;Dark&quot; in App.xaml, Palette.Dark.xaml) the same markup looks like screenshot 04"
+                           Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+            </StackPanel>
+        </DockPanel>
+
+        <Border DockPanel.Dock="Bottom" CornerRadius="8" Padding="12" Margin="0,12,0,0"
+                Background="{DynamicResource Crystal.Brush.Accent}"
+                BorderBrush="{DynamicResource Crystal.Brush.Border.Primary}"
+                BorderThickness="1">
+            <TextBlock TextWrapping="Wrap">
+                <Run FontWeight="SemiBold" Text="The rule fires when solid bodies " />
+                <Run Text="of elements from set A and set B intersect. For soft clashes a clearance is set as well — pairs closer than the clearance land in “needs review”." />
+            </TextBlock>
+        </Border>
+
+        <TabControl>
+            <TabItem Header="General">
+                <StackPanel Margin="16">
+                    <CheckBox Content="Save intersection points into the model as annotations" IsChecked="True" Margin="0,4" />
+                    <CheckBox Content="Create a task for every critical clash" IsChecked="False" Margin="0,4" />
+                    <CheckBox Content="Compare with the previous run automatically" IsChecked="True" Margin="0,4" />
+                    <TextBlock Text="Default report" Margin="0,14,0,6" />
+                    <ComboBox SelectedIndex="0" Width="260" HorizontalAlignment="Left">
+                        <ComboBoxItem Content="HTML + Excel" />
+                        <ComboBoxItem Content="HTML only" />
+                        <ComboBoxItem Content="Excel only" />
+                    </ComboBox>
+                </StackPanel>
+            </TabItem>
+
+            <TabItem Header="Check rules">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                        <TextBlock VerticalAlignment="Center"
+                                   Text="Changes apply to the next run"
+                                   Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Content="Cancel" Margin="0,0,8,0"
+                                    Style="{StaticResource Crystal.Button.Secondary}" />
+                            <Button Content="Save rules"
+                                    Style="{StaticResource Crystal.Button.Primary}" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <StackPanel>
+                        <controls:Card Header="Active rules · 5 rules, 1 disabled" Margin="0,0,0,16">
+                            <StackPanel Margin="16,8">
+                                <DockPanel Margin="0,6">
+                                    <CheckBox Content="Enabled" IsChecked="True" DockPanel.Dock="Right" Margin="12,0,0,0" />
+                                    <controls:Tag Content="Hard" Variant="Subtle" Color="Destructive" DockPanel.Dock="Right" Margin="0,0,8,0" />
+                                    <StackPanel>
+                                        <TextBlock Text="Walls vs pipes" FontWeight="SemiBold" />
+                                        <TextBlock Text="Walls 200/300 × Pipes Ø40–Ø160 · cast-in-place concrete and drainage — the main source of C-012"
+                                                   Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                                    </StackPanel>
+                                </DockPanel>
+                                <DockPanel Margin="0,6">
+                                    <CheckBox Content="Enabled" IsChecked="True" DockPanel.Dock="Right" Margin="12,0,0,0" />
+                                    <controls:Tag Content="Hard" Variant="Subtle" Color="Destructive" DockPanel.Dock="Right" Margin="0,0,8,0" />
+                                    <StackPanel>
+                                        <TextBlock Text="Beams vs ducts" FontWeight="SemiBold" />
+                                        <TextBlock Text="Beams B-* × Ducts · check the duct bottom elevation"
+                                                   Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                                    </StackPanel>
+                                </DockPanel>
+                                <DockPanel Margin="0,6">
+                                    <CheckBox Content="Enabled" IsChecked="True" DockPanel.Dock="Right" Margin="12,0,0,0" />
+                                    <controls:Tag Content="Soft · 10 mm" Variant="Subtle" Color="Warning" DockPanel.Dock="Right" Margin="0,0,8,0" />
+                                    <StackPanel>
+                                        <TextBlock Text="Floors vs trays" FontWeight="SemiBold" />
+                                        <TextBlock Text="Floors S-* × Cable trays · cable runs under the ceiling"
+                                                   Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                                    </StackPanel>
+                                </DockPanel>
+                                <DockPanel Margin="0,6">
+                                    <CheckBox Content="Enabled" IsChecked="True" DockPanel.Dock="Right" Margin="12,0,0,0" />
+                                    <controls:Tag Content="Hard" Variant="Subtle" Color="Destructive" DockPanel.Dock="Right" Margin="0,0,8,0" />
+                                    <StackPanel>
+                                        <TextBlock Text="Columns vs heating" FontWeight="SemiBold" />
+                                        <TextBlock Text="Columns K-* × Heating pipes · risers must not pass through columns"
+                                                   Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                                    </StackPanel>
+                                </DockPanel>
+                                <DockPanel Margin="0,6" Opacity="0.55">
+                                    <CheckBox Content="Enabled" IsChecked="False" DockPanel.Dock="Right" Margin="12,0,0,0" />
+                                    <controls:Tag Content="Soft · 5 mm" Variant="Subtle" Color="Neutral" DockPanel.Dock="Right" Margin="0,0,8,0" />
+                                    <StackPanel>
+                                        <TextBlock Text="Doors vs pipes" FontWeight="SemiBold" />
+                                        <TextBlock Text="Doors × Pipes · disabled — there are no doors in the model yet"
+                                                   Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </StackPanel>
+                        </controls:Card>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="16" />
+                                <ColumnDefinition Width="360" />
+                            </Grid.ColumnDefinitions>
+
+                            <controls:Card Grid.Column="0" Header="Ignorings · 3 pairs">
+                                <StackPanel Margin="16,8">
+                                    <DockPanel Margin="0,6">
+                                        <Button Content="{x:Null}" DockPanel.Dock="Right"
+                                                Style="{StaticResource Crystal.Button.Ghost}"
+                                                controls:ButtonAssist.Size="IconSm"
+                                                controls:ButtonAssist.HasLeadingIcon="True"
+                                                controls:ButtonAssist.LeadingIcon="Trash2" />
+                                        <controls:Tag Content="by the host rule" Variant="Subtle" Color="Success" DockPanel.Dock="Right" Margin="0,0,8,0" />
+                                        <TextBlock Text="Window embedding into a wall" VerticalAlignment="Center" />
+                                    </DockPanel>
+                                    <DockPanel Margin="0,6">
+                                        <Button Content="{x:Null}" DockPanel.Dock="Right"
+                                                Style="{StaticResource Crystal.Button.Ghost}"
+                                                controls:ButtonAssist.Size="IconSm"
+                                                controls:ButtonAssist.HasLeadingIcon="True"
+                                                controls:ButtonAssist.LeadingIcon="Trash2" />
+                                        <controls:Tag Content="one system" Variant="Subtle" Color="Success" DockPanel.Dock="Right" Margin="0,0,8,0" />
+                                        <TextBlock Text="Pipe → fitting of the same run" VerticalAlignment="Center" />
+                                    </DockPanel>
+                                    <DockPanel Margin="0,6">
+                                        <Button Content="{x:Null}" DockPanel.Dock="Right"
+                                                Style="{StaticResource Crystal.Button.Ghost}"
+                                                controls:ButtonAssist.Size="IconSm"
+                                                controls:ButtonAssist.HasLeadingIcon="True"
+                                                controls:ButtonAssist.LeadingIcon="Trash2" />
+                                        <controls:Tag Content="inside the concrete" Variant="Subtle" Color="Success" DockPanel.Dock="Right" Margin="0,0,8,0" />
+                                        <TextBlock Text="Rebar in cast-in-place concrete" VerticalAlignment="Center" />
+                                    </DockPanel>
+                                </StackPanel>
+                            </controls:Card>
+
+                            <controls:Card Grid.Column="2" Header="Run history">
+                                <StackPanel Margin="16,8">
+                                    <DockPanel Margin="0,6">
+                                        <Button Content="{x:Null}" DockPanel.Dock="Right"
+                                                Style="{StaticResource Crystal.Button.Ghost}"
+                                                controls:ButtonAssist.Size="IconSm"
+                                                controls:ButtonAssist.HasLeadingIcon="True"
+                                                controls:ButtonAssist.LeadingIcon="Download" />
+                                        <controls:Tag Content="12 crit." Variant="Subtle" Color="Destructive" DockPanel.Dock="Right" Margin="0,0,8,0" />
+                                        <StackPanel>
+                                            <TextBlock Text="12 June · 09:41" FontWeight="SemiBold" />
+                                            <TextBlock Text="47 clashes · 2 min 08 s"
+                                                       Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <DockPanel Margin="0,6">
+                                        <Button Content="{x:Null}" DockPanel.Dock="Right"
+                                                Style="{StaticResource Crystal.Button.Ghost}"
+                                                controls:ButtonAssist.Size="IconSm"
+                                                controls:ButtonAssist.HasLeadingIcon="True"
+                                                controls:ButtonAssist.LeadingIcon="Download" />
+                                        <controls:Tag Content="15 crit." Variant="Subtle" Color="Warning" DockPanel.Dock="Right" Margin="0,0,8,0" />
+                                        <StackPanel>
+                                            <TextBlock Text="5 June · 17:20" FontWeight="SemiBold" />
+                                            <TextBlock Text="55 clashes · 1 min 54 s"
+                                                       Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <DockPanel Margin="0,6">
+                                        <Button Content="{x:Null}" DockPanel.Dock="Right"
+                                                Style="{StaticResource Crystal.Button.Ghost}"
+                                                controls:ButtonAssist.Size="IconSm"
+                                                controls:ButtonAssist.HasLeadingIcon="True"
+                                                controls:ButtonAssist.LeadingIcon="Download" />
+                                        <controls:Tag Content="18 crit." Variant="Subtle" Color="Warning" DockPanel.Dock="Right" Margin="0,0,8,0" />
+                                        <StackPanel>
+                                            <TextBlock Text="29 May · 11:03" FontWeight="SemiBold" />
+                                            <TextBlock Text="61 clashes · 2 min 31 s"
+                                                       Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </StackPanel>
+                            </controls:Card>
+                        </Grid>
+                    </StackPanel>
+                </DockPanel>
+            </TabItem>
+
+            <TabItem Header="Ignorings">
+                <TextBlock Margin="16"
+                           Text="The list of ignored pairs is the bottom card on the “Check rules” tab. In the plugin this is its own page with search and add-from-selected-Revit-elements."
+                           Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+            </TabItem>
+
+            <TabItem Header="Run history">
+                <TextBlock Margin="16"
+                           Text="The run log is the “Run history” card on the “Check rules” tab: date, duration, number of clashes and a report download button."
+                           Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</controls:CrystalWindow>

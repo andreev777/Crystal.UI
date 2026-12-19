@@ -6,6 +6,10 @@ using System.Windows.Threading;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Crystal styled window: a <c>Window</c> with its own chrome, an overlay layer for dialogs, drawers and
+    /// banner messages, and a queue of snackbar messages.
+    /// </summary>
     [TemplatePart(Name = _partSnackbar, Type = typeof(Snackbar))]
     [TemplatePart(Name = _partBanner, Type = typeof(Banner))]
     [TemplatePart(Name = _partDialogHost, Type = typeof(DialogHost))]
@@ -30,6 +34,10 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(typeof(CrystalWindow)));
         }
 
+        /// <summary>
+        /// Initializes a new instance of the <c>CrystalWindow</c> class: centres the window, replaces the system
+        /// chrome with the Crystal one and creates the default commands, drawer host, dialog hosts and dialog identifier.
+        /// </summary>
         public CrystalWindow()
         {
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
@@ -55,6 +63,7 @@ namespace Crystal.UI.Controls
             CommandBindings.Add(new CommandBinding(SystemCommands.RestoreWindowCommand, (_, _) => SystemCommands.RestoreWindow(this), CanResize));
         }
 
+        /// <summary>Attaches the snackbar and banner template parts to the window state and re-applies the window chrome.</summary>
         public override void OnApplyTemplate()
         {
             base.OnApplyTemplate();
@@ -65,6 +74,8 @@ namespace Crystal.UI.Controls
             SyncWindowChrome();
         }
 
+        /// <summary>Re-applies the window chrome when the <c>ResizeMode</c> changes.</summary>
+        /// <param name="e">The event data of the property change.</param>
         protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
         {
             base.OnPropertyChanged(e);
@@ -73,6 +84,8 @@ namespace Crystal.UI.Controls
                 SyncWindowChrome();
         }
 
+        /// <summary>Detaches the template parts, ends any modal state, disposes the snackbar queue and clears the pending banner callback.</summary>
+        /// <param name="e">The event data of the close event.</param>
         protected override void OnClosed(EventArgs e)
         {
             _isClosed = true;
@@ -101,6 +114,7 @@ namespace Crystal.UI.Controls
             base.OnClosed(e);
         }
 
+        /// <summary>Closes the window; called by the close command of the title bar.</summary>
         protected virtual void OnCloseCommand() => SystemCommands.CloseWindow(this);
 
         private void CanMinimize(object sender, CanExecuteRoutedEventArgs e)
@@ -118,10 +132,13 @@ namespace Crystal.UI.Controls
                 typeof(CrystalWindow),
                 new PropertyMetadata(BooleanBoxes.FalseBox));
 
+        /// <summary>Identifies the read-only <c>IsModalActive</c> dependency property.</summary>
         public static readonly DependencyProperty IsModalActiveProperty = _isModalActivePropertyKey.DependencyProperty;
 
+        /// <summary>Gets a value indicating whether a modal dialog is currently open over this window.</summary>
         public bool IsModalActive => (bool)GetValue(IsModalActiveProperty);
 
+        /// <summary>Enters the modal state of the window, counting nested calls, and returns a scope that leaves it again when disposed.</summary>
         public IDisposable EnterModal()
         {
             VerifyAccess();
@@ -157,20 +174,28 @@ namespace Crystal.UI.Controls
         {
             private CrystalWindow? _owner = owner;
 
+            /// <summary>Leaves the modal state of the owning window, a single time.</summary>
             public void Dispose()
             {
                 Interlocked.Exchange(ref _owner, null)?.ExitModal();
             }
         }
 
+        /// <summary>Shows the given window as a modal dialog owned by this window and returns the dialog result.</summary>
+        /// <param name="nestedWindow">The window shown as a modal dialog owned by this window.</param>
         public bool? ShowNestedWindow(Window nestedWindow) => CrystalDialogs.ShowModal(nestedWindow, this);
 
         #endregion Modal
 
         #region Snackbar
 
+        /// <summary>Gets the queue of snackbar messages shown in this window.</summary>
         public SnackbarMessageQueue SnackbarQueue => _snackbarQueue;
 
+        /// <summary>Enqueues a snackbar message of the given kind, configured by the given callback; does nothing once the window is closed.</summary>
+        /// <param name="message">The message shown in the snackbar.</param>
+        /// <param name="kind">The kind of snackbar.</param>
+        /// <param name="configure">The callback that configures the snackbar options, or null for the defaults.</param>
         public void ShowSnackbar(
             object message,
             SnackbarKind kind = SnackbarKind.Default,
@@ -184,12 +209,14 @@ namespace Crystal.UI.Controls
             _snackbarQueue.Enqueue(message, kind, configure);
         }
 
+        /// <summary>Dismisses the snackbar that is currently shown.</summary>
         public void DismissCurrentSnackbar()
         {
             if (!_isClosed)
                 _snackbarQueue.DismissCurrent();
         }
 
+        /// <summary>Dismisses every queued snackbar at once.</summary>
         public void CloseAllSnackbars()
         {
             if (!_isClosed)
@@ -212,6 +239,10 @@ namespace Crystal.UI.Controls
 
         #region Banner
 
+        /// <summary>Shows a banner with the given content, colour and options; a <c>null</c> content is rejected.</summary>
+        /// <param name="content">The content shown in the banner.</param>
+        /// <param name="color">The colour variant of the banner.</param>
+        /// <param name="configure">The callback that configures the banner options, or null for the defaults.</param>
         public void ShowBanner(
             object content,
             BannerColor color = BannerColor.Info,
@@ -223,6 +254,11 @@ namespace Crystal.UI.Controls
             ShowBannerCore(header: null, content, color, configure);
         }
 
+        /// <summary>Shows a banner with the given header, content, colour and options; a <c>null</c> content is rejected.</summary>
+        /// <param name="header">The header shown above the content, or null for none.</param>
+        /// <param name="content">The content shown in the banner.</param>
+        /// <param name="color">The colour variant of the banner.</param>
+        /// <param name="configure">The callback that configures the banner options, or null for the defaults.</param>
         public void ShowBanner(
             object? header,
             object content,
@@ -235,6 +271,8 @@ namespace Crystal.UI.Controls
             ShowBannerCore(header, content, color, configure);
         }
 
+        /// <summary>Shows a banner configured by the given callback.</summary>
+        /// <param name="configure">The callback that configures the banner options.</param>
         public void ShowBanner(Action<CrystalWindowBannerOptions> configure)
         {
             if (configure is null)
@@ -243,6 +281,7 @@ namespace Crystal.UI.Controls
             ShowBannerCore(header: null, content: null, BannerColor.Info, configure);
         }
 
+        /// <summary>Closes the banner currently shown, or clears the open flag when there is no banner.</summary>
         public void CloseBanner()
         {
             if (_isClosed)
@@ -337,6 +376,7 @@ namespace Crystal.UI.Controls
 
         #region Logical tree
 
+        /// <summary>Gets the logical children of the window: the base children plus its commands, drawer host and dialog hosts.</summary>
         protected override IEnumerator LogicalChildren => EnumerateLogicalChildren();
 
         private IEnumerator EnumerateLogicalChildren()

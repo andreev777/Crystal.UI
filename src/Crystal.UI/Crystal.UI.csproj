@@ -5,11 +5,11 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
 	  <UseWPF>true</UseWPF>
-	  <LangVersion>latest</LangVersion>
+	  <LangVersion>13.0</LangVersion>
 	  <AssemblyName>Crystal.UI</AssemblyName>
 	  <AssemblyTitle>Crystal.UI</AssemblyTitle>
 	  <PackageId>Crystal.UI</PackageId>
-	  <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
+	  <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
 	  <Title>Crystal.UI</Title>
 	  <Company>andreev777</Company>
 	  <Product>Crystal.UI</Product>
@@ -18,12 +18,25 @@
 	  <Description>Modern Design System and XAML Component Library for WPF</Description>
 	  <PackageProjectUrl></PackageProjectUrl>
 	  <RepositoryUrl>https://github.com/andreev777/Crystal.UI</RepositoryUrl>
+	  <RepositoryType>git</RepositoryType>
 	  <PackageIcon>crystal-256.png</PackageIcon>
 	  <Version>1.0.0</Version>
 	  <PackageReadmeFile>README-nuget-eng.md</PackageReadmeFile>
-	  <PackageTags>wpf;xaml;c#;design</PackageTags>
-	  <PackageOutputPath>$(SolutionDir)</PackageOutputPath>
+	  <PackageTags>wpf;xaml;c#;design;revit</PackageTags>
+	  <GenerateDocumentationFile>true</GenerateDocumentationFile>
+	  <NeutralLanguage>en</NeutralLanguage>
+	  <WarningsAsErrors>$(WarningsAsErrors);CS1591;CS1572;CS1573;CS1574</WarningsAsErrors>
+	  <!-- Only VSTHRD100 (no async void without a justified pragma) is enabled from the threading analyzers. -->
+	  <NoWarn>$(NoWarn);VSTHRD001;VSTHRD003;VSTHRD010;VSTHRD103;VSTHRD110;VSTHRD200</NoWarn>
+	  <IncludeSymbols>true</IncludeSymbols>
+	  <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+	  <PublishRepositoryUrl>true</PublishRepositoryUrl>
   </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.405" PrivateAssets="All" />
+	  <PackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.13.4" PrivateAssets="All" />
+  </ItemGroup>
 
   <ItemGroup>
     <None Remove="Themes\Resources\Comfortaa.ttf" />

@@ -1,0 +1,200 @@
+﻿# Crystal.UI in Revit plugins
+
+A practical guide: how to reference the library from a Revit plugin (2024/2025), where the theme
+lives, how to follow the Revit theme, how to show long-running operations and remember window
+positions. A ready-made scaffold is the `dotnet new crystal-revit-plugin` template
+(the `templates/crystal-revit-plugin` folder).
+
+## 1. Template
+
+```powershell
+dotnet new install .\templates\crystal-revit-plugin
+dotnet new crystal-revit-plugin -n ClashCheck -o C:\src\ClashCheck
+
+# Revit 2024 instead of the default Revit 2025:
+dotnet new crystal-revit-plugin -n ClashCheck -o C:\src\ClashCheck --revit2024
+```
+
+The template creates: `PluginApplication` (IExternalApplication), `ClashPaneProvider` + `ClashPaneView`
+(DockablePane), `RevitThemeSync` (theme ↔ Revit), `ClashPaneViewModel` + `ClashScanService`
+(a long-running operation), `ClashResultsWindow` (a CrystalWindow with a grid window), `WindowPlacement`
+(window position), the `.addin` manifest.
+
+The default project targets Revit 2025 (`net8.0-windows`, `Nice3point.Revit.Api.*` 2025.4.60 packages).
+`--revit2024` generates the Revit 2024 variant instead (`net48`, `Nice3point.Revit.Api.*` 2024.3.60);
+both variants build in CI.
+
+Crystal.UI is referenced either as the `Crystal.UI` package from the corporate feed, or
+as a `ProjectReference` to the sources via `-p:CrystalUIProject=...`.
+
+## 2. A theme without a WPF Application
+
+In an ordinary WPF application the theme goes into `App.xaml` (`Application.Resources`), and WPF turns on
+implicit-style lookup by itself (`Application.HasImplicitStylesInResources` →
+`FrameworkElement.ShouldLookupImplicitStyles`). A Revit plugin is not a WPF application:
+`Application.Current == null`, and without the flag WPF takes `ThemeStyle` from `Themes/Generic.xaml`,
+where `OverridesDefaultStyle` is not allowed, and the control fails during initialization.
+
+The fix is to put a `CrystalTheme` into the resources of the control or window itself. Create one theme
+per plugin, not one per window: constructing a `CrystalTheme` parses the tokens, the palette and the
+control styles (a few hundred milliseconds on the UI thread — measured 290 ms on net8 and 529 ms on net48
+in CI), so the DockablePane and every window should merge the same instance:
+
+```csharp
+internal static class UiTheme
+{
+    private static CrystalTheme? _shared;
+
+    // new CrystalTheme(variant) also calls ThemeManager.SetTheme(variant); RevitThemeSync keeps
+    // ThemeManager in line with the Revit UI theme, so the first use picks up Light or Dark.
+    public static CrystalTheme Shared => _shared ??= new CrystalTheme(ThemeManager.Theme);
+}
+```
+
+```csharp
+public ClashPaneView()
+{
+    // Merged before the XAML is parsed, so StaticResource lookups inside InitializeComponent find it.
+    Resources.MergedDictionaries.Add(UiTheme.Shared);
+    InitializeComponent();
+}
+```
+
+A `CrystalWindow` window is dressed the same way — `Resources.MergedDictionaries.Add(UiTheme.Shared);`
+before `InitializeComponent()`. (Writing `<crystal:CrystalTheme />` directly in XAML also works, but each
+such element is a separate full theme load.)
+
+The WPF mechanics: the `FrameworkElement.Resources` setter calls `ResourceDictionary.AddOwner(this)`
+→ with `HasImplicitStyles` it sets `ShouldLookupImplicitStyles = true` on that element,
+then `TreeWalkHelper.InvalidateOnResourcesChange` walks the whole subtree.
+`CrystalTheme` merges `Themes/Crystal.Defaults.xaml`, which holds the implicit styles (`x:Type` keys),
+so the flag is set.
+
+## 3. Syncing the theme with Revit
+
+Revit 2024+ exposes the UI theme: `UIThemeManager.CurrentTheme` (`UITheme.Light` / `UITheme.Dark`),
+the events `UIControlledApplication.ThemeChanged` and `UIApplication.ThemeChanged`.
+
+```csharp
+internal static class RevitThemeSync
+{
+    public static void Attach(UIControlledApplication application)
+    {
+        ApplyFromRevit();
+        application.ThemeChanged += OnThemeChanged;
+    }
+
+    public static void Detach(UIControlledApplication application)
+        => application.ThemeChanged -= OnThemeChanged;
+
+    private static void OnThemeChanged(object? sender, ThemeChangedEventArgs e)
+    {
+        // CanvasTheme only changes the background of the drawing area — the UI follows UITheme.
+        if (e.ThemeChangedType == ThemeType.UITheme)
+            ApplyFromRevit();
+    }
+
+    private static void ApplyFromRevit()
+    {
+        var variant = UIThemeManager.CurrentTheme == UITheme.Dark
+            ? CrystalThemeVariant.Dark
+            : CrystalThemeVariant.Light;
+
+        if (ThemeManager.Theme != variant)
+            ThemeManager.SetTheme(variant);
+    }
+}
+```
+
+`ThemeManager.SetTheme` (namespace `Crystal.UI.Theming`) updates every live `CrystalTheme`
+(weak references) — the pane and open windows recolor without a restart.
+`ThemeChangedEventArgs` lives in `Autodesk.Revit.UI.Events`, `ThemeType`/`UITheme` in `Autodesk.Revit.UI`.
+
+## 4. DockablePane
+
+```csharp
+public sealed class ClashPaneProvider : IDockablePaneProvider
+{
+    public void SetupDockablePane(DockablePaneProviderData data)
+    {
+        data.FrameworkElement = new ClashPaneView();
+        data.InitialState = new DockablePaneState
+        {
+            DockPosition = DockPosition.Right,
+            MinimumWidth = 360,
+            MinimumHeight = 480,
+        };
+        data.VisibleByDefault = true;
+    }
+}
+```
+
+Registration — in `IExternalApplication.OnStartup(UIControlledApplication)`:
+
+```csharp
+application.RegisterDockablePane(PaneIds.ClashPane, "Clash detection", new ClashPaneProvider());
+```
+
+`DockablePaneId` is `new DockablePaneId(guid)`; the GUID is generated once (the template generates it).
+Showing the pane from a command: `commandData.Application.GetDockablePane(PaneIds.ClashPane)`
+→ `if (!pane.IsShown()) pane.Show();` (`IsShown` is a method, not a property). Revit calls `SetupDockablePane`
+on the UI thread at the first show.
+
+## 5. A long-running operation: Snackbar + progress
+
+`CrystalWindow.ShowSnackbar(...)` is available on a window only; inside a `UserControl` (a pane) there is
+`controls:Snackbar`, to which the ViewModel's `SnackbarMessageQueue` is handed:
+
+```csharp
+public SnackbarMessageQueue MessageQueue { get; } = new(TimeSpan.FromSeconds(4));
+
+MessageQueue.Enqueue("Checking the model…", SnackbarKind.Loading);   // stays until DismissCurrent
+...
+MessageQueue.DismissCurrent();
+MessageQueue.Enqueue($"Check completed: {found.Count} clashes", SnackbarKind.Success);
+```
+
+`SnackbarKind.Loading` is indefinite (`Duration = Infinite`), so it is closed by hand
+(`DismissCurrent()`), and the `catch` block uses `SnackbarKind.Error` / `Warning`.
+Keep the heavy part in `Task.Run` + `IProgress<double>` for the `ProgressBar` (update the value on
+the UI thread), and cancellation via a `CancellationTokenSource` and a "Cancel" button.
+
+```xml
+<controls:Snackbar MessageQueue="{Binding MessageQueue}"
+                   Placement="BottomCenter"
+                   Margin="12" />
+```
+
+## 6. Window position between runs
+
+`WindowPlacement.For("ClashResultsWindow")` writes json to
+`%LOCALAPPDATA%\CrystalRevitPlugin\window-state.json`:
+
+```csharp
+var placement = WindowPlacement.For("ClashResultsWindow");
+placement.Restore(this);   // before Show — verifies the window is not off screen
+placement.Track(this);     // on Closing — Left/Top/Width/Height (+ Maximized, via RestoreBounds)
+```
+
+It works with `CrystalWindow` and with a plain `System.Windows.Window`.
+
+## 7. Packaging the plugin
+
+A Revit plugin is a folder, not a single executable: the add-in DLL, `Crystal.UI.dll`, the satellite
+resources and, when used, the icon and font resources go together.
+
+- The `.addin` manifest (`<Name>.addin`) lists `<Assembly>` pointing at the DLL; copy it into
+  `%APPDATA%\Autodesk\Revit\Addins\<year>\` (or the machine-wide `%PROGRAMDATA%` folder).
+- `CopyLocalLockFileAssemblies` stays `false`: the Revit API packages are reference-only (`PrivateAssets="all"`)
+  and must not be shipped.
+- The Crystal.UI package brings `Crystal.UI.dll` (English is the neutral resource), the embedded
+  `Icons.json` (~2.9 MB) and fonts (~1 MB); each of the 20 satellite languages adds a ~6 KB folder under
+  `ru/`, `de/`, … — plan for ~4 MB per plugin folder.
+- If that is too heavy, build a private copy of the library with a smaller icon set:
+  `python tools/trim_icons.py --subset Search,X,AlertTriangle --out Icons.subset.json` writes a trimmed `Icons.json`
+  with only the named icons; copy it over `src/Crystal.UI/Themes/Resources/Icons.json` in your private build
+  (the shared repository keeps the full set — the CI `--check` expects it).
+- Register the DockablePane with a stable GUID (the template generates one) and keep it across versions;
+  unregister the pane in the application's exit handler.
+- The window positions live in `%LOCALAPPDATA%\CrystalRevitPlugin\window-state.json` (the template);
+  the folder is per user and needs no admin rights.

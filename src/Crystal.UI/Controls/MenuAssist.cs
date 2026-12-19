@@ -3,10 +3,12 @@ using System.Windows;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>Attached properties that style the items of a menu: destructive text, section labels, icon size, shortcut keys, description and list height.</summary>
     public static class MenuAssist
     {
         #region IsDestructive
 
+        /// <summary>Identifies the <c>IsDestructive</c> attached property.</summary>
         public static readonly DependencyProperty IsDestructiveProperty =
             DependencyProperty.RegisterAttached(
                 "IsDestructive",
@@ -14,9 +16,14 @@ namespace Crystal.UI.Controls
                 typeof(MenuAssist),
                 new FrameworkPropertyMetadata(false));
 
+        /// <summary>Gets the value of the <c>IsDestructive</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetIsDestructive(DependencyObject element)
             => (bool)element.GetValue(IsDestructiveProperty);
 
+        /// <summary>Sets the value of the <c>IsDestructive</c> attached property.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetIsDestructive(DependencyObject element, bool value)
             => element.SetValue(IsDestructiveProperty, value);
 
@@ -25,8 +32,8 @@ namespace Crystal.UI.Controls
         #region IsLabel
 
         /// <summary>
-        /// Превращает MenuItem в неинтерактивный заголовок секции.
-        /// Удобно как в разметке, так и в MVVM через ItemContainerStyle.
+        /// Turns a MenuItem into a non-interactive section header.
+        /// Convenient both in markup and in MVVM through ItemContainerStyle.
         /// </summary>
         public static readonly DependencyProperty IsLabelProperty =
             DependencyProperty.RegisterAttached(
@@ -35,9 +42,14 @@ namespace Crystal.UI.Controls
                 typeof(MenuAssist),
                 new FrameworkPropertyMetadata(false));
 
+        /// <summary>Gets the value of the <c>IsLabel</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetIsLabel(DependencyObject element)
             => (bool)element.GetValue(IsLabelProperty);
 
+        /// <summary>Sets the value of the <c>IsLabel</c> attached property.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetIsLabel(DependencyObject element, bool value)
             => element.SetValue(IsLabelProperty, value);
 
@@ -46,8 +58,8 @@ namespace Crystal.UI.Controls
         #region IconSize
 
         /// <summary>
-        /// Размер слота и иконки в пунктах меню (по умолчанию 14.0 — соответствует Crystal.Icon.Size.Sm).
-        /// Наследуется от родительского Menu / ContextMenu и может переопределяться на конкретном MenuItem.
+        /// Size of the slot and the icon in menu items (14.0 by default — matches Crystal.Icon.Size.Sm).
+        /// Inherited from the parent Menu / ContextMenu and can be overridden on a specific MenuItem.
         /// </summary>
         public static readonly DependencyProperty IconSizeProperty =
             DependencyProperty.RegisterAttached(
@@ -57,6 +69,8 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(14.0, FrameworkPropertyMetadataOptions.Inherits),
                 IsValidIconSize);
 
+        /// <summary>Gets the value of the <c>IconSize</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         [TypeConverter(typeof(LengthConverter))]
         public static double GetIconSize(DependencyObject element)
         {
@@ -66,6 +80,9 @@ namespace Crystal.UI.Controls
             return (double)element.GetValue(IconSizeProperty);
         }
 
+        /// <summary>Sets the value of the <c>IconSize</c> attached property.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetIconSize(DependencyObject element, double value)
         {
             if (element is null)
@@ -85,7 +102,7 @@ namespace Crystal.UI.Controls
         #region UseKbdShortcut (Inherits)
 
         /// <summary>
-        /// Отображать InputGestureText в виде клавиши Kbd. Наследуется от родительского Menu / ContextMenu.
+        /// Render InputGestureText as a Kbd key. Inherited from the parent Menu / ContextMenu.
         /// </summary>
         public static readonly DependencyProperty UseKbdShortcutProperty =
             DependencyProperty.RegisterAttached(
@@ -94,9 +111,14 @@ namespace Crystal.UI.Controls
                 typeof(MenuAssist),
                 new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
 
+        /// <summary>Gets the value of the <c>UseKbdShortcut</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetUseKbdShortcut(DependencyObject element)
             => (bool)element.GetValue(UseKbdShortcutProperty);
 
+        /// <summary>Sets the value of the <c>UseKbdShortcut</c> attached property.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetUseKbdShortcut(DependencyObject element, bool value)
             => element.SetValue(UseKbdShortcutProperty, value);
 
@@ -105,7 +127,7 @@ namespace Crystal.UI.Controls
         #region Description
 
         /// <summary>
-        /// Вторичная строка описания под заголовком пункта меню.
+        /// Secondary description line under the menu item title.
         /// </summary>
         public static readonly DependencyProperty DescriptionProperty =
             DependencyProperty.RegisterAttached(
@@ -114,9 +136,14 @@ namespace Crystal.UI.Controls
                 typeof(MenuAssist),
                 new FrameworkPropertyMetadata(null));
 
+        /// <summary>Gets the value of the <c>Description</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static string? GetDescription(DependencyObject element)
             => (string?)element.GetValue(DescriptionProperty);
 
+        /// <summary>Sets the value of the <c>Description</c> attached property.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetDescription(DependencyObject element, string? value)
             => element.SetValue(DescriptionProperty, value);
 
@@ -125,7 +152,7 @@ namespace Crystal.UI.Controls
         #region MaxDropDownHeight (Inherits)
 
         /// <summary>
-        /// Максимальная высота выпадающего списка до появления вертикальной прокрутки.
+        /// Maximum height of the drop-down list before vertical scrolling appears.
         /// </summary>
         public static readonly DependencyProperty MaxDropDownHeightProperty =
             DependencyProperty.RegisterAttached(
@@ -134,9 +161,14 @@ namespace Crystal.UI.Controls
                 typeof(MenuAssist),
                 new FrameworkPropertyMetadata(380.0, FrameworkPropertyMetadataOptions.Inherits));
 
+        /// <summary>Gets the value of the <c>MaxDropDownHeight</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static double GetMaxDropDownHeight(DependencyObject element)
             => (double)element.GetValue(MaxDropDownHeightProperty);
 
+        /// <summary>Sets the value of the <c>MaxDropDownHeight</c> attached property.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetMaxDropDownHeight(DependencyObject element, double value)
             => element.SetValue(MaxDropDownHeightProperty, value);
 

@@ -1,0 +1,48 @@
+﻿# Versioning and public API policy
+
+Crystal.UI follows [Semantic Versioning](https://semver.org/) and
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## What counts as public API
+
+- All `public` / `protected` types and members of the `Crystal.UI` assembly (the exception is the
+  `Crystal.UI.Internal` namespace).
+- Theme resource keys: `Crystal.Brush.*`, `Crystal.FontSize.*`, `Crystal.Radius.*`, `Crystal.Spacing.*`,
+  `Crystal.Motion.*`, styles `Crystal.Button.*`, `Crystal.Card.*`, `Crystal.DataGrid.*`, etc.
+- Attached properties `*Assist` and their names.
+
+The public API snapshot is `tests/Crystal.UI.Tests/PublicApi.snapshot.txt`; the
+`PublicApiSnapshotTests` test fails on any divergence and shows the diff.
+
+## Version bump rules
+
+| Version | When |
+| --- | --- |
+| **MAJOR** | Removing/renaming a public type, member, theme key or style; changing a signature; changing default behavior in a way that breaks existing code |
+| **MINOR** | A new control, `*Assist` property, token, converter, enum value, new scheme; a backward-compatible extension of behavior |
+| **PATCH** | Bug, contrast and documentation fixes; internal changes that do not alter the API |
+
+While the major version is `1.x`, breaking changes are not allowed — use `[Obsolete]` instead.
+
+**One deliberate exception (1.2.0).** The default UI language switched from Russian to English while the
+major version stays `1.x`. No public type, member, key or signature changed — the string *defaults* are
+not part of the API snapshot — but an application that relied on the Russian default now gets English
+unless it sets `CultureInfo.CurrentUICulture` to `ru-RU`. The change is marked `### Breaking` in
+`CHANGELOG.md`, `docs/MIGRATION.md` carries the migration line, and the release that carries it is
+`1.2.0`. A consumer-facing default flip of this kind needs the same treatment (BREAKING entry, migration
+note, maintainer-approved MINOR) — and only this once; the next major stays reserved for API removal.
+
+## Deprecation procedure
+
+1. Mark the member `[Obsolete("Reason. Use <replacement>. Removal in 2.0.")]`.
+2. No `Crystal.Brush.Deprecated`-style markers exist: keep the old theme key in place.
+3. Keep it for at least two MINOR releases (at least 3 months).
+4. Remove it in the next MAJOR, marking `BREAKING` in `CHANGELOG.md`.
+
+## API change checklist
+
+- [ ] `dotnet test` is green; if the API change is intentional, update `PublicApi.snapshot.txt`.
+- [ ] An entry in `CHANGELOG.md` (`[Unreleased]`): `Added` / `Changed` / `Deprecated` / `Removed` / `Fixed`.
+- [ ] Theme keys added/changed synchronously in `Schemes/Light.xaml` and `Schemes/Dark.xaml` (parity is checked by a test).
+- [ ] When colors change — `python tools/contrast_audit.py` passes (WCAG AA).
+- [ ] A link to the PR explaining "why" (an issue or an ADR note in the description).

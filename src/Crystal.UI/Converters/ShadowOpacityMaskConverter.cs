@@ -7,20 +7,35 @@ using Crystal.UI.Controls;
 
 namespace Crystal.UI.Converters
 {
+    /// <summary>Builds the opacity mask brush of the drop shadow of an <c>Elevation</c>.</summary>
     public class ShadowOpacityMaskConverter : IMultiValueConverter
     {
+        /// <summary>Shared instance of the converter.</summary>
         public static readonly ShadowOpacityMaskConverter Instance = new();
 
+        /// <summary>
+        /// Takes the element width, height and elevation from the values array and returns a white drawing
+        /// brush covering the blur radius of the shadow, or <c>null</c> when the elevation carries no drop shadow.
+        /// </summary>
+        /// <param name="values">The values produced by the binding sources.</param>
+        /// <param name="targetType">The type of the binding target property.</param>
+        /// <param name="parameter">The converter parameter to use.</param>
+        /// <param name="culture">The culture to use in the conversion.</param>
         public object? Convert(object[]? values, Type targetType, object parameter, CultureInfo culture)
         {
             if (values is null
-                || values.Length < 3
-                || !(GetValidSize(values[0]) is var width)
-                || !(GetValidSize(values[1]) is var height)
-                || !(GetDropShadow(values[2]) is var dropShadow))
+                || values.Length < 3)
             {
                 return null;
             }
+
+            if (GetDropShadow(values[2]) is not { } dropShadow)
+            {
+                return null;
+            }
+
+            var width = GetValidSize(values[0]);
+            var height = GetValidSize(values[1]);
 
             var blurRadius = dropShadow.BlurRadius;
 
@@ -45,6 +60,11 @@ namespace Crystal.UI.Converters
             return rv;
         }
 
+        /// <summary>Not supported; the converter is one-way only.</summary>
+        /// <param name="value">The value that the binding target produces.</param>
+        /// <param name="targetTypes">The types of the binding target properties.</param>
+        /// <param name="parameter">The converter parameter to use.</param>
+        /// <param name="culture">The culture to use in the conversion.</param>
         public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture) => throw new NotImplementedException();
 
         private static double GetValidSize(object value) => value is double d && !double.IsNaN(d) && !double.IsInfinity(d) ? d : 0;

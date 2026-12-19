@@ -10,6 +10,7 @@ using System.Windows.Media;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>Lookup of the SVG path data of every <c>PackIconKind</c>, loaded from the embedded icon resource.</summary>
     public static class PackIconDataFactory
     {
         private static readonly Lazy<Dictionary<PackIconKind, string>> _dataIndex =
@@ -22,8 +23,10 @@ namespace Crystal.UI.Controls
 
         private static Lazy<KeyValuePair<PackIconKind, string>[]>? _searchIndex;
 
+        /// <summary>Path data of every icon, keyed by icon kind; the index is loaded on first use.</summary>
         public static IReadOnlyDictionary<PackIconKind, string> Icons => _dataIndex.Value;
 
+        /// <summary>Loads the icon index from the embedded <c>Icons.json</c> resource, returning an empty dictionary when the resource is missing.</summary>
         public static Dictionary<PackIconKind, string> CreateIcons()
         {
             using var stream = typeof(PackIconDataFactory).Assembly.OpenResourceStream("Icons.json");
@@ -34,6 +37,9 @@ namespace Crystal.UI.Controls
             return ParseIconsJson(reader);
         }
 
+        /// <summary>Tries to get the path data of the given icon kind; returns <c>false</c> for <c>None</c> and for icons without path data.</summary>
+        /// <param name="kind">The icon kind whose path data is looked up.</param>
+        /// <param name="pathData">The path data of the icon, or null when it has none.</param>
         public static bool TryGetPathData(PackIconKind kind, out string? pathData)
         {
             if (kind == PackIconKind.None)
@@ -46,9 +52,10 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>
-        /// Возвращает закэшированную, замороженную и приведённую к экранной оси координат (<c>ScaleY = -1</c>) геометрию иконки.
-        /// Парсинг выполняется лениво не более одного раза для каждого используемого <see cref="PackIconKind"/>.
+        /// Returns the cached, frozen icon geometry flipped to screen axes (<c>ScaleY = -1</c>).
+        /// Parsing happens lazily, at most once per used <see cref="PackIconKind"/>.
         /// </summary>
+        /// <param name="kind">The icon kind whose geometry is returned.</param>
         public static Geometry? GetOrCreateGeometry(PackIconKind kind)
         {
             if (kind == PackIconKind.None)
@@ -80,8 +87,9 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>
-        /// Поиск иконок по имени и ключевым словам из атрибутов <see cref="DescriptionAttribute"/> в <see cref="PackIconKind"/>.
+        /// Icon search by name and keywords from the <see cref="DescriptionAttribute"/> attributes on <see cref="PackIconKind"/>.
         /// </summary>
+        /// <param name="query">The text to search for in icon names and keywords, or null to list every icon.</param>
         public static IReadOnlyList<PackIconKind> Search(string? query)
         {
             var index = EnsureSearchIndex();
@@ -354,16 +362,22 @@ namespace Crystal.UI.Controls
     }
 
     /// <summary>
-    /// Утилитарные расширения для <see cref="PackIconKind"/>.
+    /// Utility extensions for <see cref="PackIconKind"/>.
     /// </summary>
     public static class PackIconKindExtensions
     {
+        /// <summary>Returns the SVG path data of the icon kind, or <c>null</c> when it has none.</summary>
+        /// <param name="kind">The icon kind whose path data is returned.</param>
         public static string? GetPathData(this PackIconKind kind)
             => PackIconDataFactory.TryGetPathData(kind, out var data) ? data : null;
 
+        /// <summary>Returns the cached geometry of the icon kind, or <c>null</c> when it has no path data.</summary>
+        /// <param name="kind">The icon kind whose geometry is returned.</param>
         public static Geometry? GetGeometry(this PackIconKind kind)
             => PackIconDataFactory.GetOrCreateGeometry(kind);
 
+        /// <summary>Returns the description of the icon kind, or an empty string when it has none.</summary>
+        /// <param name="kind">The icon kind whose description is returned.</param>
         public static string GetDescription(this PackIconKind kind)
         {
             var field = typeof(PackIconKind).GetField(kind.ToString(), BindingFlags.Public | BindingFlags.Static);
@@ -375,9 +389,12 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>
-        /// Создаёт замороженный квадратный <see cref="DrawingImage"/> (например, для <c>Window.Icon</c> или <c>Image.Source</c>)
-        /// без искажения пропорций узких/вытянутых глифов.
+        /// Creates a frozen square <see cref="DrawingImage"/> (for example, for <c>Window.Icon</c> or <c>Image.Source</c>)
+        /// without distorting the proportions of narrow/tall glyphs.
         /// </summary>
+        /// <param name="kind">The icon kind to draw.</param>
+        /// <param name="foreground">The brush that fills the icon, or null for black.</param>
+        /// <param name="paddingRatio">The padding around the icon as a fraction of its size.</param>
         public static ImageSource? ToImageSource(this PackIconKind kind, Brush? foreground = null, double paddingRatio = 0.08)
         {
             var geometry = PackIconDataFactory.GetOrCreateGeometry(kind);

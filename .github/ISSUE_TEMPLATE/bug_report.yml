@@ -1,0 +1,50 @@
+name: Bug
+description: Something does not work the way it should
+labels: [ "bug" ]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for the report! Please fill in the fields below — it speeds up the fix.
+  - type: input
+    id: version
+    attributes:
+      label: Crystal.UI version
+      placeholder: "1.0.1"
+    validations:
+      required: true
+  - type: input
+    id: target
+    attributes:
+      label: Target framework
+      placeholder: "net48 / net8.0-windows"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: "Windows 11, Revit 2024, DPI 150%"
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      placeholder: Error text / screenshot
+  - type: textarea
+    id: xaml
+    attributes:
+      label: Minimal XAML/C# repro
+      render: xml
